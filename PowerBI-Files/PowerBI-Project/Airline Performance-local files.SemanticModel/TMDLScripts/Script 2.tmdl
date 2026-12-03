@@ -1,0 +1,43 @@
+createOrReplace
+
+	ref table 'Airline Performance'
+
+		/// Part of the day the flight was scheduled to depart, from Scheduled Dep Time.
+		column 'Time of Day' =
+				VAR DepHour = HOUR( 'Airline Performance'[Scheduled Dep Time] )
+				RETURN
+					SWITCH( TRUE(), DepHour < 6, "Night", DepHour < 12, "Morning", DepHour < 18, "Afternoon", "Evening" )
+			summarizeBy: none
+			sortByColumn: 'Time of Day Order'
+
+		/// Sort order for Time of Day: Night (12-6 AM), Morning (6 AM-12 PM), Afternoon (12-6 PM), Evening (6 PM-12 AM).
+		column 'Time of Day Order' = INT( HOUR( 'Airline Performance'[Scheduled Dep Time] ) / 6 )
+			isHidden
+			summarizeBy: none
+
+	ref table _Measures
+
+		/// Average taxi-out time in minutes, from gate departure to wheels off, for operated flights.
+		measure 'Avg Taxi Out' = CALCULATE( AVERAGE( 'Airline Performance'[Taxi Out] ), 'Airline Performance'[Cancellation Code] = "" )
+			formatString: 0.0
+			displayFolder: Taxi Times
+
+		/// Average taxi-in time in minutes, from wheels on to gate arrival, for operated flights.
+		measure 'Avg Taxi In' = CALCULATE( AVERAGE( 'Airline Performance'[Taxi In] ), 'Airline Performance'[Cancellation Code] = "" )
+			formatString: 0.0
+			displayFolder: Taxi Times
+
+		/// Flights that were not cancelled but have an Air Time of 0. The data has no diverted flag, so diversions are inferred.
+		measure 'Diverted Flights' = CALCULATE( [Operated Flights], 'Airline Performance'[Air Time] = 0 )
+			formatString: #,0
+			displayFolder: Flight Completion
+
+		/// Share of all scheduled flights that were diverted.
+		measure 'Diversion Rate' = DIVIDE( [Diverted Flights], [Flights] )
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Flight Completion
+
+		/// Share of all scheduled flights that were not cancelled.
+		measure 'Completion Factor' = DIVIDE( [Operated Flights], [Flights] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: Flight Completion

@@ -1,0 +1,124 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 779.33331298828125,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 334,
+            "y": 36
+          },
+          "nodeIndex": "Airline Carriers",
+          "nodeLineageTag": "2af01331-9c54-4455-bcb9-ee75632e1cdb",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -50
+          },
+          "nodeIndex": "Airline Performance",
+          "nodeLineageTag": "6e86f5e8-f3d9-44ab-bb59-c5e3cae4139d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 902,
+            "y": -36
+          },
+          "nodeIndex": "Destination Airport",
+          "nodeLineageTag": "7ed63dd4-ca99-44b3-9ccf-e426fd0ae48b",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 26
+          },
+          "nodeIndex": "Flight Date",
+          "nodeLineageTag": "b34191cf-edfa-47d7-9cff-7b49e8913ee7",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618,
+            "y": -36
+          },
+          "nodeIndex": "Origin Airport",
+          "nodeLineageTag": "9c436150-81fd-4873-acb5-1297c4bb6629",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1654,
+            "y": 110
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "cf2e573e-3b0d-4d01-a3e4-2bd812b97b8b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1888,
+            "y": 98
+          },
+          "nodeIndex": "Time Series",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 74
+          },
+          "nodeIndex": "Cancellation Reason",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

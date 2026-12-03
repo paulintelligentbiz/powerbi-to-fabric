@@ -1,0 +1,119 @@
+table 'Flight Date'
+	lineageTag: b34191cf-edfa-47d7-9cff-7b49e8913ee7
+	dataCategory: Time
+
+	column 'Flight Date'
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 68efaf7b-1cb7-492d-a3b2-8334c88da61d
+		summarizeBy: none
+		sourceColumn: Flight Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 387e6053-6911-44bf-87e3-ee66a3beb296
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: b6f95338-3e63-4adf-a2ba-284c1acf52ee
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month name'
+		dataType: string
+		lineageTag: 975ca4fe-bb0a-48b4-8e8f-b48c5c14f028
+		summarizeBy: none
+		sourceColumn: Month name
+		sortByColumn: Month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of week'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0165560f-4cf3-4db6-9790-2fc2fa328357
+		summarizeBy: none
+		sourceColumn: Day of week
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day name'
+		dataType: string
+		lineageTag: 3731e663-01ce-4da8-af1f-094a421b83e8
+		summarizeBy: none
+		sourceColumn: Day name
+		sortByColumn: 'Day of week'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Type'
+		dataType: string
+		lineageTag: 125e3d20-af57-4db0-ace0-e0cc8844a0ce
+		summarizeBy: none
+		sourceColumn: Day Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month short' = FORMAT( 'Flight Date'[Flight Date], "mmm" )
+		lineageTag: 7928f7db-be4a-4cb5-9d78-a3ad9dcab7d3
+		summarizeBy: none
+		sortByColumn: Month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Flight Date Hierarchy'
+		lineageTag: d02b6707-ffb9-4353-8b95-a1ca0a1f1e22
+
+		level Year
+			lineageTag: 225f66fe-a243-472c-9824-b9af068c68d6
+			column: Year
+
+		level 'Month short'
+			lineageTag: a7bf0921-529c-4916-b126-66402e88ce73
+			column: 'Month short'
+
+		level 'Flight Date'
+			lineageTag: f7e00ec1-a1b0-47b1-8c54-bf6ac3bc3593
+			column: 'Flight Date'
+
+	partition 'Flight Date' = m
+		mode: import
+		queryGroup: 'Model Tables'
+		source =
+				let
+				    Source = { Number.From(StartDate)..Number.From(EndDate) },
+				  #"Converted to table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+				  #"Name Date Column" = Table.RenameColumns(#"Converted to table", {{"Column1", "Date"}}),
+				  #"Set Date Type" = Table.TransformColumnTypes(#"Name Date Column", {{"Date", type date}}),
+				  #"Inserted year" = Table.AddColumn(#"Set Date Type", "Year", each Date.Year([Date]), type nullable number),
+				  #"Inserted month" = Table.AddColumn(#"Inserted year", "Month", each Date.Month([Date]), type nullable number),
+				  #"Inserted month name" = Table.AddColumn(#"Inserted month", "Month name", each Date.MonthName([Date]), type nullable text),
+				  #"Inserted day of week" = Table.AddColumn(#"Inserted month name", "Day of week", each Date.DayOfWeek([Date]), type nullable number),
+				  #"Inserted day name" = Table.AddColumn(#"Inserted day of week", "Day name", each Date.DayOfWeekName([Date]), type nullable text),
+				  #"Rename to Flight Date" = Table.RenameColumns(#"Inserted day name", {{"Date", "Flight Date"}}),
+				  #"Add Day Type" = Table.AddColumn(#"Rename to Flight Date", "Day Type", each if Date.DayOfWeek([Flight Date], Day.Monday) >= 5 then "Weekend" else "Weekday"),
+				  #"Set Whole Number Types" = Table.TransformColumnTypes(#"Add Day Type", {{"Year", Int64.Type}, {"Month", Int64.Type}, {"Day of week", Int64.Type}, {"Day Type", type text}})
+				in
+				    #"Set Whole Number Types"
+
+	annotation PBI_ResultType = Table
+

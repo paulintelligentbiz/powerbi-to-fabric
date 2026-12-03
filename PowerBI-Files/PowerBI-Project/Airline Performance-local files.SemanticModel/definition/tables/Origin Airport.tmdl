@@ -1,0 +1,117 @@
+table 'Origin Airport'
+	lineageTag: 9c436150-81fd-4873-acb5-1297c4bb6629
+
+	column 'Origin Airport Code'
+		dataType: string
+		lineageTag: 9c5e0579-7a8f-439c-a5f3-959d2ba5772e
+		summarizeBy: none
+		sourceColumn: Origin Airport Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Origin Airport'
+		dataType: string
+		lineageTag: 91570e2c-d9af-49fd-85fa-0764b4dfe6f6
+		summarizeBy: none
+		sourceColumn: Origin Airport
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 9547091e-d77d-47f6-8d2e-f64f1b83c1d9
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 5acf2d43-6046-4732-8282-4864b7bdb0f2
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: 1905860c-b4f9-42f2-a4ac-042db1079b4a
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataType: double
+		lineageTag: 9b615f25-f685-47e1-a197-1f514d7fcff4
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Hub Size'
+		dataType: string
+		lineageTag: aa7a82cb-22fb-4f21-b70d-f4516a908b6b
+		summarizeBy: none
+		sourceColumn: Hub Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metro Area'
+		dataType: string
+		lineageTag: a4deeb37-1e8b-4928-aaa7-e14a8edc229a
+		summarizeBy: none
+		sourceColumn: Metro Area
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Origin Airport State Hierarchy'
+		lineageTag: 189bf0bc-edef-4d2c-8ab9-45494aa33d14
+
+		level State
+			lineageTag: 0926b478-841e-428d-9669-bff5fc365228
+			column: State
+
+		level City
+			lineageTag: 70b8e96a-1a20-460d-930f-8fd3fd9d2652
+			column: City
+
+		level 'Origin Airport'
+			lineageTag: 0d4eaf76-32a1-45c3-bcb6-b49dfa9edf1a
+			column: 'Origin Airport'
+
+	hierarchy 'Origin Airport Metro Area Hierarchy'
+		lineageTag: c3ee9ba9-b079-4f3e-a517-a649f1c0a7ae
+
+		level State
+			lineageTag: bbb750ae-c315-43e5-94d5-74017a9336ec
+			column: State
+
+		level 'Metro Area'
+			lineageTag: 971ad5a9-c932-4882-a656-1f1b2487e502
+			column: 'Metro Area'
+
+		level 'Origin Airport'
+			lineageTag: caf91e5f-262b-450d-bf2e-992548541b18
+			column: 'Origin Airport'
+
+	partition 'Origin Airport' = m
+		mode: import
+		queryGroup: 'Model Tables'
+		source =
+				let
+				  Source = Airports,
+				  #"Rename for Origin Role" = Table.RenameColumns(Source, {{"Airport Code", "Origin Airport Code"}, {"Airport", "Origin Airport"}})
+				in
+				  #"Rename for Origin Role"
+
+	annotation PBI_ResultType = Table
+

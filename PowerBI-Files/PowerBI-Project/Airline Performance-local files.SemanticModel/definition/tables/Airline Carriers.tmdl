@@ -1,0 +1,32 @@
+table 'Airline Carriers'
+	lineageTag: 2af01331-9c54-4455-bcb9-ee75632e1cdb
+
+	column 'Carrier Code'
+		dataType: string
+		lineageTag: 5280607a-e63e-4e21-910f-769c5d47d611
+		summarizeBy: none
+		sourceColumn: Carrier Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Carrier Name'
+		dataType: string
+		lineageTag: 6efeec9a-1e94-4f4e-8be8-c42f0dac1864
+		summarizeBy: none
+		sourceColumn: Carrier Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Airline Carriers' = m
+		mode: import
+		queryGroup: 'Model Tables'
+		source =
+				let
+				  Source = Csv.Document(File.Contents(DataFilePath & "\Dimensions\Carriers.csv"), [Delimiter = ",", Columns = 2, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Put Key Column First" = Table.ReorderColumns(#"Promoted headers", {"Carrier Code", "Carrier Name"})
+				in
+				  #"Put Key Column First"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Airline Performance-local files"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6c3fc56a-11f3-4977-8471-cabb1e6cf15e"
+  }
+}
