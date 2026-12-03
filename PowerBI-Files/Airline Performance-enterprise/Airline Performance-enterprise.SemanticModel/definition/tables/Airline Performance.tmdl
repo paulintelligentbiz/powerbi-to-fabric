@@ -1,0 +1,323 @@
+table 'Airline Performance'
+	lineageTag: 6e86f5e8-f3d9-44ab-bb59-c5e3cae4139d
+
+	column Carrier
+		dataType: string
+		isHidden
+		lineageTag: 747d4ca4-784b-4544-aae7-a7b92be413e9
+		summarizeBy: none
+		sourceColumn: Carrier
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flight Num'
+		dataType: int64
+		formatString: 0
+		lineageTag: 14c59f92-611a-4dfa-ac09-ea98f106cc84
+		summarizeBy: none
+		sourceColumn: Flight Num
+
+		annotation SummarizationSetBy = User
+
+	column Origin
+		dataType: string
+		isHidden
+		lineageTag: 62fded8b-1bf1-406a-a75e-9f5426bffe19
+		summarizeBy: none
+		sourceColumn: Origin
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dest
+		dataType: string
+		isHidden
+		lineageTag: d4beb60a-68b3-4539-b9ac-e345ff1c8579
+		summarizeBy: none
+		sourceColumn: Dest
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flight Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 351152bd-f61b-4177-b506-da3dd2281a2d
+		summarizeBy: none
+		sourceColumn: Flight Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Scheduled Dep Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 64539879-5275-4a7c-84f8-182fa1ef3674
+		summarizeBy: none
+		sourceColumn: Scheduled Dep Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Actual Dep Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 303460ab-8431-45d8-be5b-3907c37a5c26
+		summarizeBy: none
+		sourceColumn: Actual Dep Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Scheduled Arr Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: b5572324-61d3-4e47-94b7-fc597f817a52
+		summarizeBy: none
+		sourceColumn: Scheduled Arr Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Actual Arr Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: aa9593d6-d6e5-42fd-862c-8424dfedbeb9
+		summarizeBy: none
+		sourceColumn: Actual Arr Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Scheduled Elapse Time'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b2d9570-4fa7-4419-9f37-55bd21221a20
+		summarizeBy: sum
+		sourceColumn: Scheduled Elapse Time
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Gate to Gate Time'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b83de94a-66bf-4c5d-a129-08a00cd8fa1a
+		summarizeBy: sum
+		sourceColumn: Gate to Gate Time
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dep Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 402c4ce5-cebc-496f-a06b-213eab8d9aa1
+		summarizeBy: sum
+		sourceColumn: Dep Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Arr Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 06ad0535-0de5-4615-b8c9-a4021eee69f1
+		summarizeBy: sum
+		sourceColumn: Arr Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Elapsed Time'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 19f45af3-2487-449b-983c-5adc39ef038d
+		summarizeBy: sum
+		sourceColumn: Elapsed Time
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Wheels Off Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: b9f97bd0-cb0f-4e72-906b-cbd3db224bf4
+		summarizeBy: none
+		sourceColumn: Wheels Off Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Wheels On Time'
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 5fc0c7f5-d5a4-44b9-9317-b6460571058d
+		summarizeBy: none
+		sourceColumn: Wheels On Time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column 'Tail Num'
+		dataType: string
+		lineageTag: c650b8cc-6160-4d21-bf08-7ee74c445749
+		summarizeBy: none
+		sourceColumn: Tail Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Taxi Out'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7e27239d-ffc4-4954-b987-8507c90f496a
+		summarizeBy: sum
+		sourceColumn: Taxi Out
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Taxi In'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c954396b-ca46-4b6a-ac64-dbc11d7ca894
+		summarizeBy: sum
+		sourceColumn: Taxi In
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Air Time'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69ecb339-9efb-4c8b-a93e-89c025ea9987
+		summarizeBy: sum
+		sourceColumn: Air Time
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cancellation Code'
+		dataType: string
+		isHidden
+		lineageTag: 3f1db142-e448-4fe4-8d5b-a94a30b774bf
+		summarizeBy: none
+		sourceColumn: Cancellation Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Carrier Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 321a5023-c6f7-4107-beb2-aa6b9dbfe8c2
+		summarizeBy: sum
+		sourceColumn: Carrier Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weather Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2a30902b-4124-43b0-af8c-7a6432c20615
+		summarizeBy: sum
+		sourceColumn: Weather Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NAS Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33b994bd-5cf6-45ea-8e87-78c65d6c151e
+		summarizeBy: sum
+		sourceColumn: NAS Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Security Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3893a231-0d8c-404a-bdec-92687f9327ca
+		summarizeBy: sum
+		sourceColumn: Security Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Late Arriving Delay'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 222f389c-a43f-4512-b48f-5c86d7936875
+		summarizeBy: sum
+		sourceColumn: Late Arriving Delay
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Part of the day the flight was scheduled to depart, from Scheduled Dep Time.
+	column 'Time of Day'
+		dataType: string
+		lineageTag: 17b87492-7422-4ec9-9663-4341054d2793
+		summarizeBy: none
+		sourceColumn: Time of Day
+		sortByColumn: 'Time of Day Order'
+
+	/// Sort order for Time of Day: Night (12-6 AM), Morning (6 AM-12 PM), Afternoon (12-6 PM), Evening (6 PM-12 AM).
+	column 'Time of Day Order'
+		dataType: int64
+		isHidden
+		lineageTag: 9f1a734d-36b5-46f0-b030-e259eac44b76
+		summarizeBy: none
+		sourceColumn: Time of Day Order
+
+	partition 'Airline Performance' = entity
+		mode: directLake
+		source
+			entityName: Airline_Performance
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

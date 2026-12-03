@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Airline Performance Trip Planner"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "96f83d3c-2f46-4966-8ebc-b85a23f84f54"
+  }
+}
