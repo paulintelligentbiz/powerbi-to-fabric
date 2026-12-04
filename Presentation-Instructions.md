@@ -35,6 +35,13 @@ The demo takes the local-files Power BI project in this repo (`PowerBI-Files/Pow
 | `Finish` | Everything: the local-files PBIP and PBIX, the `Fabric/` scripts, the enterprise PBIP, these instructions and the run sheet | The finished solution; run the demo from a clone of this branch |
 | `main` | Same as `Finish` | Ongoing work |
 
+**Workspace Git integration** (Workspace settings → Git integration, through the GitHub connection *GitHub powerbi-to-fabric*)
+
+| Workspace | Branch | Git folder | Notes |
+|---|---|---|---|
+| PBI 2 Fabric START | `Start` | `/` (root) | Empty at step 00. **Don't commit from START**: it would add Fabric item folders to the `Start` branch, which should hold only the PBIX. After 00 Restart, Source control shows nothing to commit. |
+| PBI 2 Fabric FINISH | `Finish` | `/Fabric-Workspace` | Fabric's own copy of all 10 items (3 lakehouses, copy job, 2 dataflows, 2 notebooks, model, report). Commit from the workspace's **Source control** pane after changing an item. The hand-written sources stay in `Fabric/` and `PowerBI-Files/`. |
+
 [Presentation-RunSheet.xlsx](Presentation-RunSheet.xlsx) lists every step with its measured run time and a status column. Show it on the second monitor.
 
 ## Before you start: accounts and sign-in
