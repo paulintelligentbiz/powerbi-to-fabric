@@ -198,6 +198,136 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Delay minutes for each row of the Delay Cause table: Carrier, Weather, NAS, Security or Late Aircraft.
+	measure 'Delay Minutes by Cause' = SWITCH( SELECTEDVALUE( 'Delay Cause'[Delay Cause] ), "Carrier", [Carrier Delay Minutes], "Weather", [Weather Delay Minutes], "NAS", [NAS Delay Minutes], "Security", [Security Delay Minutes], "Late Aircraft", [Late Arriving Delay Minutes] )
+		formatString: #,0
+		displayFolder: Delay Causes
+		lineageTag: d6be6703-2581-43a0-9514-d119d770f41a
+
+	measure 'Avg Origin Latitude' = AVERAGE( 'Origin Airport'[Latitude] )
+		displayFolder: Locations
+		lineageTag: 5143a2cb-efd5-4554-9e5c-0ad35604a8b1
+
+	measure 'Avg Origin Longitude' = AVERAGE( 'Origin Airport'[Longitude] )
+		displayFolder: Locations
+		lineageTag: 68853090-5fa9-49a9-aaf7-c97251e00c06
+
+	measure 'Avg Destination Latitude' = AVERAGE( 'Destination Airport'[Latitude] )
+		displayFolder: Locations
+		lineageTag: df024910-f834-467d-b43d-8ce6a5a5aefd
+
+	measure 'Avg Destination Longitude' = AVERAGE( 'Destination Airport'[Longitude] )
+		displayFolder: Locations
+		lineageTag: 2607f042-e2c4-4f8c-8e8f-fa2d7842f375
+
+	measure 'Origin Description' = ```
+			
+			    VAR _Airports = [Origin Airports]
+			    VAR _AirportCount =
+			        FORMAT( _Airports, "#,0" ) & IF( _Airports = 1, " airport", " airports" )
+			    VAR _State = SELECTEDVALUE( 'Origin Airport'[State] )
+			    VAR _City = SELECTEDVALUE( 'Origin Airport'[City] )
+			    VAR _Code = SELECTEDVALUE( 'Origin Airport'[Origin Airport Code] )
+			    VAR _Name = SELECTEDVALUE( 'Origin Airport'[Origin Airport] )
+			    VAR _Level =
+			        SWITCH(
+			            TRUE(),
+			            -- On a visual that uses the hierarchy: follow the drill level
+			            ISINSCOPE( 'Origin Airport'[Origin Airport] ), "Airport",
+			            ISINSCOPE( 'Origin Airport'[City] ), "City",
+			            ISINSCOPE( 'Origin Airport'[State] ), "State",
+			            -- Otherwise (slicers, filters, cards): follow the selection
+			            NOT ISBLANK( _Code ), "Airport",
+			            NOT ISBLANK( _City ) && NOT ISBLANK( _State ), "City",
+			            NOT ISBLANK( _State ), "State",
+			            "All"
+			        )
+			RETURN
+			    SWITCH(
+			        _Level,
+			        "Airport", _Code & "-" & _Name & " (" & _State & ")",
+			        "City", _City & ", " & _State & " - " & _AirportCount,
+			        "State", _State & " - " & _AirportCount,
+			        _AirportCount
+			    )
+			```
+		displayFolder: Locations
+		lineageTag: ce698493-d03c-4dd7-b12b-de85efa8865e
+
+	measure 'Destination Description' = ```
+			
+			    VAR _Airports = [Destination Airports]
+			    VAR _AirportCount =
+			        FORMAT( _Airports, "#,0" ) & IF( _Airports = 1, " airport", " airports" )
+			    VAR _State = SELECTEDVALUE( 'Destination Airport'[State] )
+			    VAR _City = SELECTEDVALUE( 'Destination Airport'[City] )
+			    VAR _Code = SELECTEDVALUE( 'Destination Airport'[Destination Airport Code] )
+			    VAR _Name = SELECTEDVALUE( 'Destination Airport'[Destination Airport] )
+			    VAR _Level =
+			        SWITCH(
+			            TRUE(),
+			            -- On a visual that uses the hierarchy: follow the drill level
+			            ISINSCOPE( 'Destination Airport'[Destination Airport] ), "Airport",
+			            ISINSCOPE( 'Destination Airport'[City] ), "City",
+			            ISINSCOPE( 'Destination Airport'[State] ), "State",
+			            -- Otherwise (slicers, filters, cards): follow the selection
+			            NOT ISBLANK( _Code ), "Airport",
+			            NOT ISBLANK( _City ) && NOT ISBLANK( _State ), "City",
+			            NOT ISBLANK( _State ), "State",
+			            "All"
+			        )
+			RETURN
+			    SWITCH(
+			        _Level,
+			        "Airport", _Code & "-" & _Name & " (" & _State & ")",
+			        "City", _City & ", " & _State & " - " & _AirportCount,
+			        "State", _State & " - " & _AirportCount,
+			        _AirportCount
+			    )
+			```
+		displayFolder: Locations
+		lineageTag: 14a2618c-ab40-43d6-a10d-cb8a998db60d
+
+	measure 'Flights All for Aircraft' =
+			
+			CALCULATE (
+			    [Flights],
+			    REMOVEFILTERS (),
+			    VALUES ( Aircraft[Tail Number] )
+			)
+		formatString: #,0
+		lineageTag: 6df52e64-a49a-4a3a-9c1d-6d6bc7eb6d31
+
+	measure 'Arr Delay Avg for Aircraft' =
+			
+			CALCULATE (
+			    [Arr Delay Avg],
+			    REMOVEFILTERS (),
+			    VALUES ( Aircraft[Tail Number] )
+			)
+		formatString: #,0.0
+		lineageTag: c0ef6b7c-3736-4d60-9132-47366b6a121a
+
+	measure 'Dep Delay Avg for Aircraft' =
+			
+			CALCULATE (
+			    [Dep Delay Avg],
+			    REMOVEFILTERS (),
+			    VALUES ( Aircraft[Tail Number] )
+			)
+		formatString: #,0.0
+		lineageTag: b03fe046-610c-481b-a718-cc01993fd60e
+
+	measure 'Cancellation Rate for Aircraft' =
+			
+			CALCULATE (
+			    [Cancellation Rate],
+			    REMOVEFILTERS (),
+			    VALUES ( Aircraft[Tail Number] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fff7aa13-ea8b-4036-bccf-f028d3e29326
+
 	column Column1
 		dataType: int64
 		isHidden

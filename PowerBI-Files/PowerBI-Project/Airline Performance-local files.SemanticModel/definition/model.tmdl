@@ -30,7 +30,7 @@ queryGroup 'Model Tables'
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["Airline Performance","Sample file","Parameter","Transform Sample file","Transform file","DataFilePath","StartDate","EndDate","Airports","Origin Airport","Destination Airport","Airline Carriers","Cancellation Reason","Flight Date","_Measures"]
+annotation PBI_QueryOrder = ["Airline Performance","Sample file","Parameter","Transform Sample file","Transform file","DataFilePath","StartDate","EndDate","Airports","Origin Airport","Destination Airport","Airline Carriers","Cancellation Reason","Flight Date","Aircraft","_Measures"]
 
 annotation PBI_ProTooling = ["TMDLView_Desktop","CalcGroup","DevMode"]
 
@@ -42,6 +42,8 @@ ref table 'Cancellation Reason'
 ref table 'Flight Date'
 ref table _Measures
 ref table 'Time Series'
+ref table Aircraft
+ref table 'Delay Cause'
 
 ref cultureInfo en-US
 

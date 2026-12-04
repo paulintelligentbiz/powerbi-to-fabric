@@ -1,0 +1,26 @@
+table 'Delay Cause'
+	lineageTag: eb58e64f-b0d6-4da3-8644-14d2ca2454ec
+
+	/// Cause of an arrival delay of 15 minutes or more, as BTS reports it: Carrier, Weather, NAS, Security or Late Aircraft.
+	column 'Delay Cause'
+		dataType: string
+		lineageTag: e9872beb-84bc-49d7-a031-2a77bd9ebfbb
+		summarizeBy: none
+		sourceColumn: Delay Cause
+		sortByColumn: 'Sort Order'
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 45c3c6ff-028d-4266-a177-5b24e2f482d0
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	partition 'Delay Cause' = entity
+		mode: directLake
+		source
+			entityName: Delay_Cause
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

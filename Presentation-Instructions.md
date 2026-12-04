@@ -393,13 +393,14 @@ In both tables the remaining columns become `City`, `State`, `Latitude`, `Longit
 | `Cancellation Reason` | `cancellation_reasons` | `Cancellation Code`, `Cancellation Reason` |
 | `Origin Airport` | `airports` | see above |
 | `Destination Airport` | `airports` | see above |
-| `Aircraft` | `aircraft` | Silver columns in title case (`Tail Number`, `Manufacturer`, `Model`, `Number Of Seats`, …). Kept in Gold for future use; not in the semantic model. |
+| `Aircraft` | `aircraft` | `Tail Number`, `Manufacturer`, `Model`, `Year Built`, `Seats`, `Capacity (lbs)`, `Operator`, `Carrier Code`, `Ownership`, `Operating Status`, `Acquisition Date`, `Inventory Year`. One row per tail number (latest inventory year, then latest acquisition date). |
+| `Delay Cause` | *(generated)* | `Delay Cause`, `Sort Order`: Carrier 1, Weather 2, NAS 3, Security 4, Late Aircraft 5. A `DATATABLE` calculated table in the local model; a physical Gold table here, because Direct Lake reads tables from the lakehouse. |
 | `_Measures` | *(generated)* | One row, one column `Column1` (int, value 1). It is the home table for the model's measures, as in the local model. |
 
 `Flight Date` in the fact and dimension is a `date` type. Keep the exact capitalization shown, e.g. `Month name` and `Day of week` are lower case after the first word.
 
 **Done when:**
-- `lh_Gold` has the 8 tables above.
+- `lh_Gold` has the 9 tables above.
 - Every fact key matches its dimension: `Carrier` → `Carrier Code`, `Origin` → `Origin Airport Code`, `Dest` → `Destination Airport Code`, `Flight Date` → `Flight Date`, `Cancellation Code` → `Cancellation Code`, `Tail Num` → `Tail Number`.
 - Report any keys that don't match: unmatched carriers, airports, cancellation codes or tail numbers.
 
@@ -421,16 +422,17 @@ Start from the local model's TMDL (`PowerBI-Files/PowerBI-Project/Airline Perfor
 | Parameters and helper queries (`DataFilePath`, `StartDate`, `EndDate`, `Sample file`, `Transform file`, `Airports`, …) | Present | Removed (not used by Direct Lake) |
 | `Time of Day`, `Time of Day Order`, `Month short` | DAX calculated columns | Physical Gold columns; keep the sort-by settings |
 | `Flight Date Time` | Column | Removed (see step 04) |
+| `Delay Cause` | Calculated table (`DATATABLE`) | Direct Lake entity on Gold `Delay_Cause` |
 
-The model's features match the local-files model exactly. The Gold `Aircraft` table is not added to the model.
+The model's features match the local-files model exactly, and both match the model behind the original *Airline Performance_solution_ex08_5_Dream_Report* (Power BI Workshop workspace), except that model's system-managed automatic aggregation table.
 
 Keep these the same as the local model:
-- **Relationships:** fact → `Airline Carriers`, `Cancellation Reason`, `Destination Airport`, `Origin Airport` and `Flight Date`, all many-to-one with single-direction filtering.
+- **Relationships:** fact → `Airline Carriers`, `Cancellation Reason`, `Destination Airport`, `Origin Airport` and `Flight Date`, all many-to-one with single-direction filtering; fact `Tail Num` → `Aircraft[Tail Number]`, many-to-one with **both-direction** filtering.
 - **Date table:** `Flight Date` marked as a date table on `Flight Date`, with `Month name` and `Month short` sorted by `Month`, and `Day name` sorted by `Day of week`.
 - **Hierarchies:** `Flight Date Hierarchy` (Year › Month short › Flight Date); for both airport tables, the State hierarchy (State › City › Airport) and the Metro Area hierarchy (State › Metro Area › Airport).
 - **Data categories:** City, StateOrProvince, Latitude and Longitude on both airport tables.
 - **Hidden columns:** the same columns hidden as in the local model (fact keys, the minute columns, `Column1`, `Time of Day Order`).
-- **Measures:** all 37 `_Measures` measures, copied verbatim with their format strings and display folders.
+- **Measures:** all 48 `_Measures` measures, copied verbatim with their format strings and display folders. The report adds 10 report-level measures of its own (`reportExtensions.json`: the nine `Aircraft …` text measures and `Selected Date Range`).
 - **Calculation group:** `Time Series` and its items Current, MTD, Previous Day, Change from Previous Day, 7-Day Average, Prior Month, PM % Change, Prior Year and PY % Change.
 - **Model settings:** `discourageImplicitMeasures`.
 
@@ -441,7 +443,7 @@ Then:
 2. **Endorse the model as Certified.** This needs the tenant's certification setting enabled and the presenter to be in the certifiers group. If it isn't allowed, endorse it as Promoted and say so.
 
 **Done when:**
-- The model opens with 8 tables (the 7 Gold tables other than `Aircraft`, plus `Time Series`), 5 relationships and 37 measures.
+- The model opens with 10 tables (the 9 Gold tables plus `Time Series`), 6 relationships and 48 measures.
 - `Flights` matches the Gold fact row count.
 - The model shows the Certified badge.
 
@@ -466,7 +468,8 @@ PowerBI-Files/
 2. **Report:** `Airline Performance Trip Planner.Report`
    - `.platform` `displayName`: `Airline Performance Trip Planner`
    - `definition.pbir` references the model by path: `../Airline Performance-enterprise.SemanticModel`
-   - Copy the local-files report definition (`Airline Performance-local files.Report/definition` and `StaticResources`) unchanged: the same 12 pages, visuals, dark theme, report-level filter, drillthrough and tooltip pages. Only the report name and the model reference change.
+   - Copy the local-files report definition (`Airline Performance-local files.Report/definition` and `StaticResources`) unchanged. That definition is the original *Airline Performance_solution_ex08_5_Dream_Report* (`C:\Power BI Workshop\Solution Files`): 12 pages (Origin & Dest Performance, Delay Overview, On-Time Performance, Delays, Delay Causes, Cancellations, Taxi Times, plus the hidden Airline Details, Airline Tooltip, Origin Airport Details, Origin Airport Tooltip and Aircraft Tooltip), 153 visuals, the dark theme, the report-level filter, the report-level measures and the AppSource Sankey visual. `build_enterprise_model.py` copies it; only the report name and the model reference change.
+   - The *Origin & Dest Performance* page uses **Azure Maps**, which must be enabled in the tenant admin settings (and in Desktop's options) to render.
 3. `Airline Performance-enterprise.pbip` points at the report folder.
 4. Publish the report to the workspace. `deploy_enterprise.py` imports a temp copy whose `definition.pbir` uses `byConnection` (`semanticmodelid=<deployed model id>`), because the service can't resolve a `byPath` reference. The repo copy keeps `byPath`. The script then exports the report to PDF, which renders every page in the service.
 5. Optionally open the `.pbip` in Power BI Desktop to show the project files against the Direct Lake model.

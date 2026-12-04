@@ -18,3 +18,8 @@ relationship db2b3cf5-d5f7-8b5d-f1ab-01cf4bc2ecc9
 	fromColumn: 'Airline Performance'.Origin
 	toColumn: 'Origin Airport'.'Origin Airport Code'
 
+relationship 'Airline Performance to Aircraft'
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Airline Performance'.'Tail Num'
+	toColumn: Aircraft.'Tail Number'
+

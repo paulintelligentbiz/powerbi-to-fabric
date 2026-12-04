@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p921e0dc348d6309374d",
   "position": {
     "x": 47.918088737201366,
@@ -264,17 +264,6 @@
                                 "0": [
                                   {
                                     "Literal": {
-                                      "Value": "'NY'"
-                                    }
-                                  }
-                                ]
-                              }
-                            ],
-                            [
-                              {
-                                "0": [
-                                  {
-                                    "Literal": {
                                       "Value": "'NJ'"
                                     }
                                   }
@@ -285,6 +274,17 @@
                                   {
                                     "Literal": {
                                       "Value": "'Newark'"
+                                    }
+                                  }
+                                ]
+                              }
+                            ],
+                            [
+                              {
+                                "0": [
+                                  {
+                                    "Literal": {
+                                      "Value": "'NY'"
                                     }
                                   }
                                 ]
@@ -320,11 +320,11 @@
                         },
                         "valueMap": [
                           {
-                            "0": "NY"
-                          },
-                          {
                             "0": "NJ",
                             "1": "Newark"
+                          },
+                          {
+                            "0": "NY"
                           }
                         ]
                       }

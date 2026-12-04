@@ -20,6 +20,8 @@ ref table 'Cancellation Reason'
 ref table 'Flight Date'
 ref table _Measures
 ref table 'Time Series'
+ref table Aircraft
+ref table 'Delay Cause'
 
 ref cultureInfo en-US
 

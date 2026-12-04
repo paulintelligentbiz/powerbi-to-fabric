@@ -65,9 +65,16 @@ write_gold(project(airports, [("airport_code", "Origin Airport Code"), ("airport
 write_gold(project(airports, [("airport_code", "Destination Airport Code"), ("airport_name", "Destination Airport")] + airport_common),
            "Destination_Airport")
 
-aircraft = silver("aircraft")
-write_gold(aircraft.select([F.col(c).alias(" ".join(w.capitalize() for w in c.split("_"))) for c in aircraft.columns]),
-           "Aircraft")
+write_gold(project(silver("aircraft"), [
+    ("tail_number", "Tail Number"), ("manufacturer", "Manufacturer"), ("model", "Model"),
+    ("manufacture_year", "Year Built"), ("number_of_seats", "Seats"), ("capacity_lbs", "Capacity (lbs)"),
+    ("carrier_name", "Operator"), ("carrier_code", "Carrier Code"), ("aircraft_status", "Ownership"),
+    ("operation_status", "Operating Status"), ("acquisition_date", "Acquisition Date"), ("as_of_year", "Inventory Year"),
+]), "Aircraft")
+
+# Delay Cause: the five BTS arrival-delay causes (a DATATABLE in the local model)
+write_gold(spark.createDataFrame([("Carrier", 1), ("Weather", 2), ("NAS", 3), ("Security", 4), ("Late Aircraft", 5)],
+                                 "`Delay Cause` string, `Sort Order` bigint"), "Delay_Cause")
 
 write_gold(spark.createDataFrame([(1,)], "Column1 int"), "_Measures")
 
@@ -85,7 +92,7 @@ for fk, dim, pk in [("Carrier", "Airline_Carriers", "Carrier Code"), ("Origin", 
     checks[f"orphan_{fk}"] = o.count()
     checks[f"orphan_{fk}_sample"] = [str(r[0]) for r in o.limit(5).collect()]
 checks["tables"] = {t: g(t).count() for t in ["Flight_Date", "Airline_Carriers", "Cancellation_Reason",
-                                              "Origin_Airport", "Destination_Airport", "Aircraft", "_Measures"]}
+                                              "Origin_Airport", "Destination_Airport", "Aircraft", "Delay_Cause", "_Measures"]}
 print(checks)
 mssparkutils.fs.put(f"abfss://{WS}@onelake.dfs.fabric.microsoft.com/{lh_Gold}/Files/_checks/nb_Gold_Dimensional_Model.json",
                     json.dumps(checks), True)

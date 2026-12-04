@@ -52,7 +52,7 @@ QUERIES = {
         ("Acquisition Date", "acquisition_date", "type date"), ("AirlineID", "airline_id", "Int64.Type"),
         ("Unique Carrier Code", "unique_carrier_code", "type text")],
         # one row per tail number: keep the latest 'As of Year'
-        '  #"Sorted latest first" = Table.Buffer(Table.Sort(#"Set Types", {{"as_of_year", Order.Descending}})),\n'
+        '  #"Sorted latest first" = Table.Buffer(Table.Sort(#"Set Types", {{"as_of_year", Order.Descending}, {"acquisition_date", Order.Descending}})),\n'
         '  #"Unique tail numbers" = Table.Distinct(Table.SelectRows(#"Sorted latest first", each [tail_number] <> null and [tail_number] <> ""), {"tail_number"}),\n'),
 }
 

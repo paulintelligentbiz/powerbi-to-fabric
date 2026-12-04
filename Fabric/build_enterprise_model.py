@@ -24,8 +24,12 @@ sql = fab_api(f"workspaces/{WS}/lakehouses/{gold['id']}")["properties"]["sqlEndp
 SQL_SERVER, SQL_ENDPOINT_ID = sql["connectionString"], sql["id"]
 ENTITY = {"Airline Performance": "Airline_Performance", "Flight Date": "Flight_Date", "Airline Carriers": "Airline_Carriers",
           "Cancellation Reason": "Cancellation_Reason", "Origin Airport": "Origin_Airport",
-          "Destination Airport": "Destination_Airport", "_Measures": "_Measures"}
+          "Destination Airport": "Destination_Airport", "Aircraft": "Aircraft", "Delay Cause": "Delay_Cause",
+          "_Measures": "_Measures"}
 
+old_platform = os.path.join(DST, ".platform")
+LOGICAL_ID = (re.search(r'"logicalId": "([^"]*)"', open(old_platform, encoding="utf-8").read()).group(1)
+              if os.path.exists(old_platform) else str(uuid.uuid4()))   # stable across rebuilds
 if os.path.exists(DST):
     shutil.rmtree(DST)
 shutil.copytree(SRC, DST, ignore=shutil.ignore_patterns(".pbi", "TMDLScripts", "diagramLayout.json"))
@@ -37,7 +41,7 @@ def wr(p, s): open(p, "w", encoding="utf-8", newline="\n").write(s)
 # .platform
 p = os.path.join(DST, ".platform")
 wr(p, re.sub(r'"displayName": "[^"]*"', '"displayName": "Airline Performance-enterprise"', rd(p))
-      .replace(re.search(r'"logicalId": "([^"]*)"', rd(p)).group(1), str(uuid.uuid4())))
+      .replace(re.search(r'"logicalId": "([^"]*)"', rd(p)).group(1), LOGICAL_ID))
 
 # expressions: only the Direct Lake source
 wr(os.path.join(d, "expressions.tmdl"), f'''expression DatabaseQuery =
@@ -71,8 +75,9 @@ for f in os.listdir(os.path.join(d, "tables")):
     table = f[:-5]
     s = rd(p).replace("\r\n", "\n")
     if table in ENTITY:
-        # replace the M partition block (up to the next blank line followed by a level-1 line or EOF)
-        s = re.sub(r"\tpartition [^\n]* = m\n(?:\t\t[^\n]*\n|\n(?=\t\t))*", entity_partition(table, ENTITY[table]), s)
+        # replace the M or calculated-table partition block (up to the next blank line followed by a level-1 line or EOF)
+        s = re.sub(r"\tpartition [^\n]* = (?:m|calculated)\n(?:\t\t[^\n]*\n|\n(?=\t\t))*", entity_partition(table, ENTITY[table]), s)
+        s = re.sub(r"sourceColumn: \[([^\]]+)\]", r"sourceColumn: \1", s)   # calculated-table columns -> physical Gold columns
         s = re.sub(r"\tannotation PBI_ResultType = Table\n\n?", "", s)
         s = re.sub(r"\tannotation PBI_NavigationStepName = [^\n]*\n\n?", "", s)
     if table == "Airline Performance":
@@ -89,4 +94,11 @@ for f in os.listdir(os.path.join(d, "tables")):
 
 # culture file carries linguistic metadata tied to the old schema; keep it minimal
 wr(os.path.join(d, "cultures", "en-US.tmdl"), "cultureInfo en-US\n\n")
-print("built", DST)
+
+# Report: the local-files report, unchanged except its name (.platform) and model reference (definition.pbir)
+RSRC = os.path.join(ROOT, "PowerBI-Files", "PowerBI-Project", "Airline Performance-local files.Report")
+RDST = os.path.join(os.path.dirname(DST), "Airline Performance Trip Planner.Report")
+for sub in ("definition", "StaticResources"):
+    shutil.rmtree(os.path.join(RDST, sub), ignore_errors=True)
+    shutil.copytree(os.path.join(RSRC, sub), os.path.join(RDST, sub))
+print("built", DST, "and", RDST)

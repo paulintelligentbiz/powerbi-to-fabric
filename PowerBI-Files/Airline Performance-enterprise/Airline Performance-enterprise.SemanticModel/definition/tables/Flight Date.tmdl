@@ -73,7 +73,7 @@ table 'Flight Date'
 
 	column 'Month short'
 		dataType: string
-		lineageTag: 9ede30f4-3cfd-4971-a5ae-c13eaa07f8e3
+		lineageTag: 5a118743-781e-4df7-9571-f87f6f5fe98c
 		summarizeBy: none
 		sourceColumn: Month short
 		sortByColumn: Month

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "Aircraft",
+      "measures": [
+        {
+          "name": "Aircraft Manufacturer",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE( Aircraft[Manufacturer] )"
+        },
+        {
+          "name": "Aircraft Model",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE( Aircraft[Model] )"
+        },
+        {
+          "name": "Aircraft Carrier Code",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE( Aircraft[Carrier Code] )"
+        },
+        {
+          "name": "Aircraft Operator",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE( Aircraft[Operator] )"
+        },
+        {
+          "name": "Aircraft Seats",
+          "dataType": "Text",
+          "expression": "FORMAT( SELECTEDVALUE( Aircraft[Seats] ), \"#,0\" )"
+        },
+        {
+          "name": "Aircraft Capacity (lbs)",
+          "dataType": "Text",
+          "expression": "FORMAT( SELECTEDVALUE( Aircraft[Capacity (lbs)] ), \"#,0\" )"
+        },
+        {
+          "name": "Aircraft Acquisition Date",
+          "dataType": "Text",
+          "expression": "FORMAT( SELECTEDVALUE( Aircraft[Acquisition Date] ), \"Short Date\" )"
+        },
+        {
+          "name": "Aircraft Ownership",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE( Aircraft[Ownership] )"
+        },
+        {
+          "name": "Aircraft Year Built",
+          "dataType": "Text",
+          "expression": "FORMAT( SELECTEDVALUE( Aircraft[Year Built] ), \"0\" )"
+        }
+      ]
+    },
+    {
+      "name": "_Measures",
+      "measures": [
+        {
+          "name": "Selected Date Range",
+          "dataType": "Double",
+          "expression": "\n    \"Flights from \" & FORMAT( MIN( 'Flight Date'[Flight Date] ), \"d MMM yyyy\" ) & \" thru \" & FORMAT( MAX ( 'Flight Date'[Flight Date] ), \"d MMM yyyy\" )",
+          "displayFolder": "Titles & Captions"
+        }
+      ]
+    }
+  ]
+}
