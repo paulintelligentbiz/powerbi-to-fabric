@@ -32,8 +32,8 @@ TASKS = [
     ("03", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76, "Measured"),
     ("03", "Deploy + run aircraft dataflow", "df_Aircraft_CSV_to_Table", "deploy_dataflows.py aircraft + jobs API", 42, "Measured"),
     ("04", "Deploy + run dimensions dataflow", "df_Silver_Dimensions (4 queries)", "deploy_dataflows.py silver + jobs API", 57, "Measured"),
-    ("04", "Deploy + run Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py + fab job run", 136, "Measured"),
-    ("05", "Deploy + run Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py + fab job run", 117, "Measured"),
+    ("04", "Deploy + run Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py + fab job run", 229, "Measured"),
+    ("05", "Deploy + run Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py + fab job run", 121, "Measured"),
     ("05", "Read orphan-key checks", "lh_Gold Files/_checks/*.json", "fab cp", 5, "Estimate"),
     ("06", "Build TMDL + import model", "Airline Performance-enterprise", "build_enterprise_model.py + deploy_enterprise.py", 30, "Measured"),
     ("06", "Sync SQL endpoint + refresh (frame)", "lh_Gold SQL endpoint, model refresh", "deploy_enterprise.py", 25, "Measured"),
@@ -115,7 +115,7 @@ notes = [
     "Status: pick Not started / Running / Done / Issue; the row colours to match.",
     "Run time = sum of that step's tasks on the Tasks sheet. Edit seconds there (blue) and everything updates.",
     "Spark notebooks include ~20–40 s session start. Dataflows and the copy job include queueing.",
-    "Not included: deploy/typing time and talking time. The Bronze-to-Gold chain alone is about 7.5 minutes.",
+    "Not included: deploy/typing time and talking time. The Bronze-to-Gold chain alone is about 9 minutes.",
 ]
 for k, n in enumerate(notes):
     ws.cell(nr + k, 1, "•  " + n).font = Font(name=FONT, size=12, color="444444")
