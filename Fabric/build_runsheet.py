@@ -17,8 +17,8 @@ ROOT = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Presentation-RunSheet.xlsx")
 
 STEPS = [  # step, command, goal, done when
-    ("00", "Restart", "Empty PBI 2 Fabric START (never FINISH)", "Workspace lists no items"),
-    ("01", "Create lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "3 lakehouses + SQL endpoints"),
+    ("00", "Restart", "Empty PBI 2 Fabric START (never FINISH) and the local PBIP folder", "Workspace lists no items; PowerBI-Project empty"),
+    ("01", "Create lakehouses", "Save the PBIX as PBIP; lh_Bronze, lh_Silver, lh_Gold", ".pbip in PowerBI-Project; 3 lakehouses + SQL endpoints"),
     ("02", "Create shortcuts", "Bronze Files → workshop source lakehouse", "4 shortcuts preview files"),
     ("03", "Load Bronze", "Raw CSVs → Bronze Delta tables", "5 Bronze tables; 15,284,144 flight rows"),
     ("04", "Transform Silver", "Clean, type, snake_case; generate flight_date", "6 Silver tables; Silver checks pass"),
@@ -28,7 +28,9 @@ STEPS = [  # step, command, goal, done when
 ]
 # step, task (as logged by run_steps.py), item / command, how it runs, estimate (s) if never timed
 TASKS = [
+    ("00", "Clear local PBIP folder", "PowerBI-Files/PowerBI-Project", "run_steps.py 00 --yes", 1),
     ("00", "Delete all workspace items", "Reports, model, notebooks, dataflows, copy job, lakehouses", "run_steps.py 00 --yes", 60),
+    ("01", "Save PBIX as PBIP", "PowerBI-Project/Airline Performance-local files.pbip", "Manual (Power BI Desktop)", 60),
     ("01", "Create 3 lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "run_steps.py 01 (fab mkdir)", 30),
     ("02", "Create 4 OneLake shortcuts", "AirlinePerformance_Archive, Dimensions, Aircraft, Birdstrike", "run_steps.py 02 (fab ln)", 20),
     ("03", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76),

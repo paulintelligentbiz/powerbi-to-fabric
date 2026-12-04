@@ -93,9 +93,9 @@ Every step runs from **Git Bash** in the repo root (a clone of the `Finish` bran
 export MSYS_NO_PATHCONV=1
 export FABRIC_WORKSPACE="PBI 2 Fabric START"
 
-python -I Fabric/run_steps.py 00          # 00 Restart: lists the items it would delete, deletes nothing
-python -I Fabric/run_steps.py 00 --yes    # 00 Restart: deletes every item in the workspace (permanent)
-python -I Fabric/run_steps.py 01          # 01 Create lakehouses
+python -I Fabric/run_steps.py 00          # 00 Restart: lists the items and local PBIP files it would delete, deletes nothing
+python -I Fabric/run_steps.py 00 --yes    # 00 Restart: empties PowerBI-Files/PowerBI-Project, deletes every workspace item (permanent)
+python -I Fabric/run_steps.py 01          # 01 Create lakehouses (first save the PBIX as the PBIP in Power BI Desktop; see 01)
 python -I Fabric/run_steps.py 02          # 02 Create shortcuts
 python -I Fabric/run_steps.py 03          # 03 Load Bronze: copy job + aircraft dataflow (deploy, run, wait)
 python -I Fabric/run_steps.py 04          # 04 Transform Silver: dimensions dataflow + Silver notebook, prints checks
@@ -114,8 +114,8 @@ What each step calls, if you want to run a piece by hand:
 
 | Step | Scripts / commands |
 |---|---|
-| 00 | `fab api -X delete workspaces/<id>/items/<id>` for every item: reports, models, notebooks, dataflows, copy jobs, then lakehouses |
-| 01 | `fab mkdir "<workspace>.Workspace/lh_Bronze.Lakehouse"` (and `lh_Silver`, `lh_Gold`) |
+| 00 | Deletes the content of `PowerBI-Files/PowerBI-Project`; `fab api -X delete workspaces/<id>/items/<id>` for every item: reports, models, notebooks, dataflows, copy jobs, then lakehouses |
+| 01 | Power BI Desktop: save the PBIX as `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip` (the script stops if it's missing); `fab mkdir "<workspace>.Workspace/lh_Bronze.Lakehouse"` (and `lh_Silver`, `lh_Gold`) |
 | 02 | `fab ln "<workspace>.Workspace/lh_Bronze.Lakehouse/Files/<folder>.Shortcut" --type oneLake --target "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files/<folder>"` for `AirlinePerformance_Archive`, `Dimensions`, `Aircraft`, `Birdstrike` |
 | 03 | `deploy_copyjob.py <tmp>` (creates, runs, waits); `deploy_dataflows.py <tmp> aircraft`, then run the dataflow |
 | 04 | `deploy_dataflows.py <tmp> silver`, then run the dataflow; `deploy_notebook.py Fabric/notebooks/nb_Silver_AirlinePerformance.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Silver_AirlinePerformance.Notebook"` |
@@ -143,27 +143,32 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 ## 00 Restart
 
 **Command:** `00 Restart`
-**Goal:** Return the **PBI 2 Fabric START** workspace to empty so the demo can run from the top. Never run it against **PBI 2 Fabric FINISH**.
+**Goal:** Return the **PBI 2 Fabric START** workspace to empty, and empty the local project folder, so the demo can run from the top. Never run it against **PBI 2 Fabric FINISH**.
 
-1. List every item in the **PBI 2 Fabric START** workspace (`run_steps.py 00` without `--yes`).
-2. Show the list and confirm before deleting anything. Deletion is permanent.
-3. Delete the items in dependency order so nothing is blocked by a dependent item:
+1. Delete the content of `PowerBI-Files/PowerBI-Project` in your clone (the local-files `.pbip` and its `.Report` and `.SemanticModel` folders). Step 01 creates them again. Close the project in Power BI Desktop first. On the `Finish` branch the files are tracked, so `git status` shows them as deleted until step 01 saves them again; `git restore PowerBI-Files/PowerBI-Project` brings back the committed copy.
+2. List every item in the **PBI 2 Fabric START** workspace (`run_steps.py 00` without `--yes`).
+3. Show the list and confirm before deleting anything. Deletion is permanent.
+4. Delete the items in dependency order so nothing is blocked by a dependent item:
    1. Reports (including *Airline Performance Trip Planner*)
    2. Semantic models (including *Airline Performance-enterprise*)
    3. Notebooks, dataflows, copy jobs and pipelines
    4. Lakehouses (`lh_Gold`, `lh_Silver`, `lh_Bronze`) and their SQL analytics endpoints
    5. The dataflow staging items Fabric creates automatically (`StagingLakehouseForDataflows_*`, `StagingWarehouseForDataflows_*`)
-4. Leave the workspace itself, its capacity assignment and its role assignments in place.
-5. Don't touch the source workspace, **PBI 2 Fabric FINISH**, or anything outside **PBI 2 Fabric START**.
+5. Leave the workspace itself, its capacity assignment and its role assignments in place.
+6. Don't touch the source workspace, **PBI 2 Fabric FINISH**, or anything outside **PBI 2 Fabric START**.
 
-**Done when:** the workspace lists no items.
+**Done when:** the workspace lists no items and `PowerBI-Files/PowerBI-Project` is empty.
 
 ---
 
 ## 01 Create lakehouses
 
 **Command:** `01 Create lakehouses`
-**Goal:** Create the three medallion lakehouses.
+**Goal:** Save the local-files report as a Power BI project, then create the three medallion lakehouses.
+
+1. Open `PowerBI-Files/Airline Performance-local files.pbix` in Power BI Desktop.
+2. Choose **File → Save as**, set **Save as type** to **Power BI project files (\*.pbip)**, and save it as `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip`. Desktop writes the `.pbip` with the `Airline Performance-local files.Report` and `.SemanticModel` folders next to it. Step 06 builds the Direct Lake model from this TMDL, and step 07 builds the report from this report definition.
+3. Run `run_steps.py 01` to create the lakehouses. It stops with instructions if the `.pbip` isn't there yet.
 
 | Lakehouse | Purpose |
 |---|---|
@@ -171,7 +176,7 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 | `lh_Silver` | Cleaned, typed, conformed tables with standard lakehouse names |
 | `lh_Gold` | Dimensional (star) schema with semantic-model names, read by Direct Lake |
 
-**Done when:** all three lakehouses and their SQL analytics endpoints exist in the workspace.
+**Done when:** `PowerBI-Files/PowerBI-Project` holds the `.pbip` and its `.Report` and `.SemanticModel` folders, and all three lakehouses and their SQL analytics endpoints exist in the workspace.
 
 ---
 

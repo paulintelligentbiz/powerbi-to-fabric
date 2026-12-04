@@ -8,7 +8,7 @@ Usage (Git Bash, repo root):
 
 Timings are appended to Fabric/timings/<workspace>.jsonl (one JSON object per task) for the run sheet.
 """
-import json, os, subprocess, sys, tempfile, time
+import json, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -18,6 +18,8 @@ WS, W, NAME = fabric_ws.ID, fabric_ws.PATH, fabric_ws.NAME
 TMP = os.path.join(tempfile.gettempdir(), "fabric-demo"); os.makedirs(TMP, exist_ok=True)
 SOURCE = "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files"
 SHORTCUTS = ["AirlinePerformance_Archive", "Dimensions", "Aircraft", "Birdstrike"]
+PBIP_DIR = os.path.join(os.path.dirname(HERE), "PowerBI-Files", "PowerBI-Project")   # local-files PBIP, made in step 01
+PBIP_FILE = os.path.join(PBIP_DIR, "Airline Performance-local files.pbip")
 LOG = os.path.join(HERE, "timings", f"{NAME}.jsonl"); os.makedirs(os.path.dirname(LOG), exist_ok=True)
 ENV = dict(os.environ, MSYS_NO_PATHCONV="1", FABRIC_WORKSPACE=NAME)
 
@@ -83,8 +85,17 @@ def checks(lakehouse, notebook):
 
 # ---------------- steps ----------------
 def step00():
+    local = sorted(os.listdir(PBIP_DIR)) if os.path.isdir(PBIP_DIR) else []
     if "--yes" not in sys.argv:
-        print(sh("fab", "ls", W)); raise SystemExit("00 Restart deletes every item above. Re-run with --yes to confirm.")
+        print(sh("fab", "ls", W)); print(f"Local PBIP folder {PBIP_DIR}: {local or 'empty'}")
+        raise SystemExit("00 Restart deletes every item above and the local PBIP folder's content. Re-run with --yes to confirm.")
+    def clear_pbip():
+        for name in local:
+            p = os.path.join(PBIP_DIR, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+        os.makedirs(PBIP_DIR, exist_ok=True)
+        return f"removed {local or 'nothing'}"
+    timed("00", "Clear local PBIP folder", clear_pbip)
     order = ["Report", "SemanticModel", "Notebook", "Dataflow", "CopyJob", "DataPipeline", "Lakehouse", "Warehouse"]
     def delete_all():
         items = api(f"workspaces/{WS}/items")["text"]["value"]
@@ -99,6 +110,11 @@ def step00():
 
 
 def step01():
+    if not os.path.isfile(PBIP_FILE):
+        raise SystemExit("01: save the PBIX as a Power BI project first. Open PowerBI-Files/Airline Performance-local files.pbix "
+                         "in Power BI Desktop, choose File > Save as > Power BI project (.pbip), and save it as:\n"
+                         f"  {PBIP_FILE}\n"
+                         "Then run step 01 again.")
     def make():
         have = {i["displayName"] for i in api(f"workspaces/{WS}/items?type=Lakehouse")["text"]["value"]}
         for lh in ("lh_Bronze", "lh_Silver", "lh_Gold"):
