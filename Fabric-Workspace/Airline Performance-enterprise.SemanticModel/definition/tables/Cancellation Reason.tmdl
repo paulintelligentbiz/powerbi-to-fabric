@@ -1,0 +1,26 @@
+table 'Cancellation Reason'
+	lineageTag: c3ff6c43-3bf8-4d25-8e20-135e47cb3ac8
+
+	column 'Cancellation Code'
+		dataType: string
+		lineageTag: a9aa8fef-68fc-4b07-9545-a55450a396f0
+		summarizeBy: none
+		sourceColumn: Cancellation Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cancellation Reason'
+		dataType: string
+		lineageTag: f5bd8916-482d-4612-ac93-2d308fc000f1
+		summarizeBy: none
+		sourceColumn: Cancellation Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Cancellation Reason' = entity
+		mode: directLake
+		source
+			entityName: Cancellation_Reason
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+

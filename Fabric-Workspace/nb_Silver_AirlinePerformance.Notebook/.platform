@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_Silver_AirlinePerformance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "32ad71bb-b3ea-ae1f-4d7e-33cc1d1e7200"
+  }
+}

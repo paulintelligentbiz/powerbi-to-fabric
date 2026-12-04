@@ -1,0 +1,68 @@
+{
+  "formatVersion": "202502",
+  "computeEngineSettings": {
+    "allowModernEvaluationEngine": true
+  },
+  "name": "df_Silver_Dimensions",
+  "queryGroups": [],
+  "documentLocale": "en-US",
+  "queriesMetadata": {
+    "DefaultDestination": {
+      "queryId": "fee7e509-7903-47d8-a352-2f75490507aa",
+      "queryName": "DefaultDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "aircraft": {
+      "queryId": "aaca80d9-5ba5-4d3a-b9b7-25dd13eb6458",
+      "queryName": "aircraft",
+      "loadEnabled": false
+    },
+    "aircraft_DataDestination": {
+      "queryId": "2b31527e-5e90-4c99-b046-0646cda7469e",
+      "queryName": "aircraft_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "airports": {
+      "queryId": "a7c5c1fc-752b-4d7b-af1c-2e810c9a1fe8",
+      "queryName": "airports",
+      "loadEnabled": false
+    },
+    "airports_DataDestination": {
+      "queryId": "5df27bc3-2c2e-49a2-bb90-4975bb015983",
+      "queryName": "airports_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "cancellation_reasons": {
+      "queryId": "3f9cf31b-f7ba-4e60-a318-2b9e3c6007ce",
+      "queryName": "cancellation_reasons",
+      "loadEnabled": false
+    },
+    "cancellation_reasons_DataDestination": {
+      "queryId": "2f24da92-d74d-473c-a6e7-f5e866b7c2f8",
+      "queryName": "cancellation_reasons_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "carriers": {
+      "queryId": "b80bd127-2768-4afe-941f-53889812b217",
+      "queryName": "carriers",
+      "loadEnabled": false
+    },
+    "carriers_DataDestination": {
+      "queryId": "2de0b5ee-982e-4fd9-a3e2-4a1b5f4dc563",
+      "queryName": "carriers_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "connections": [
+    {
+      "path": "Lakehouse",
+      "kind": "Lakehouse",
+      "connectionId": "{\"ClusterId\":\"cef13e5c-5197-45fa-8434-592b6fe85f8e\",\"DatasourceId\":\"89e97687-3054-4167-9274-6cb8f96c0dbe\"}"
+    }
+  ]
+}

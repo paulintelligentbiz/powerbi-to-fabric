@@ -1,0 +1,35 @@
+{
+  "formatVersion": "202502",
+  "computeEngineSettings": {
+    "allowModernEvaluationEngine": true
+  },
+  "name": "df_Aircraft_CSV_to_Table",
+  "queryGroups": [],
+  "documentLocale": "en-US",
+  "queriesMetadata": {
+    "DefaultDestination": {
+      "queryId": "c75c8367-7a9f-4e60-bdaa-2901e288a6c5",
+      "queryName": "DefaultDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "T_F41SCHEDULE_B43 csv": {
+      "queryId": "f44c3042-7e13-4905-9123-b97df0652f8b",
+      "queryName": "T_F41SCHEDULE_B43 csv",
+      "loadEnabled": false
+    },
+    "T_F41SCHEDULE_B43 csv_DataDestination": {
+      "queryId": "ffb1f109-a671-4747-a589-5f8e3f5066ef",
+      "queryName": "T_F41SCHEDULE_B43 csv_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "connections": [
+    {
+      "path": "Lakehouse",
+      "kind": "Lakehouse",
+      "connectionId": "{\"ClusterId\":\"cef13e5c-5197-45fa-8434-592b6fe85f8e\",\"DatasourceId\":\"89e97687-3054-4167-9274-6cb8f96c0dbe\"}"
+    }
+  ]
+}

@@ -1,0 +1,550 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0a4246856242c2bfa139",
+  "position": {
+    "x": 3.8698328935795958,
+    "y": 87.247141600703614,
+    "z": 2000,
+    "height": 158.66314863676342,
+    "width": 392.26033421284086,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Manufacturer"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Manufacturer",
+              "nativeQueryRef": "Aircraft Manufacturer",
+              "displayName": "Manufacturer"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Model"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Model",
+              "nativeQueryRef": "Aircraft Model",
+              "displayName": "Model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Operator"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Operator",
+              "nativeQueryRef": "Aircraft Operator",
+              "displayName": "Operator"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Seats"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Seats",
+              "nativeQueryRef": "Aircraft Seats",
+              "displayName": "Seats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Capacity (lbs)"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Capacity (lbs)",
+              "nativeQueryRef": "Aircraft Capacity (lbs)",
+              "displayName": "Capacity (lbs)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Year Built"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Year Built",
+              "nativeQueryRef": "Aircraft Year Built",
+              "displayName": "Year Built"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Acquisition Date"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Acquisition Date",
+              "nativeQueryRef": "Aircraft Acquisition Date",
+              "displayName": "Acquisition Date"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Schema": "extension",
+                      "Entity": "Aircraft"
+                    }
+                  },
+                  "Property": "Aircraft Ownership"
+                }
+              },
+              "queryRef": "Aircraft.Aircraft Ownership",
+              "nativeQueryRef": "Aircraft Ownership",
+              "displayName": "Ownership"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "valuesOnRow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "fontColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "bandedRowHeaders": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rowHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridHorizontal": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "outlineWeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "stylePreset": [
+        {
+          "properties": {
+            "name": {
+              "expr": {
+                "Literal": {
+                  "Value": "''"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "febaf8c764f683b5dc9a",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Manufacturer"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "89df878e22a550aa4bfa",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Model"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "072679d0fe7f7c620dae",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Operator"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c32b936423fdff81de1e",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Seats"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0b72cfb3bdaa9d2d5a9d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Capacity (lbs)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "60f7a10f69288f001a43",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Acquisition Date"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8747673f94450780f01b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Ownership"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "670f511d3ba35a6067d2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Schema": "extension",
+                "Entity": "Aircraft"
+              }
+            },
+            "Property": "Aircraft Year Built"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

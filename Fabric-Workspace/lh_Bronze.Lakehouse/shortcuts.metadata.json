@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Dimensions",
+    "path": "/Files",
+    "target": {
+      "type": "OneLake",
+      "oneLake": {
+        "path": "Files/Dimensions",
+        "itemId": "e691b2ce-0831-4cf4-91af-8955fb84eabb",
+        "workspaceId": "11e3f539-ae96-4aa3-9a09-c231bc9a3c57"
+      }
+    }
+  },
+  {
+    "name": "Birdstrike",
+    "path": "/Files",
+    "target": {
+      "type": "OneLake",
+      "oneLake": {
+        "path": "Files/Birdstrike",
+        "itemId": "e691b2ce-0831-4cf4-91af-8955fb84eabb",
+        "workspaceId": "11e3f539-ae96-4aa3-9a09-c231bc9a3c57"
+      }
+    }
+  },
+  {
+    "name": "AirlinePerformance_Archive",
+    "path": "/Files",
+    "target": {
+      "type": "OneLake",
+      "oneLake": {
+        "path": "Files/AirlinePerformance_Archive",
+        "itemId": "e691b2ce-0831-4cf4-91af-8955fb84eabb",
+        "workspaceId": "11e3f539-ae96-4aa3-9a09-c231bc9a3c57"
+      }
+    }
+  },
+  {
+    "name": "Aircraft",
+    "path": "/Files",
+    "target": {
+      "type": "OneLake",
+      "oneLake": {
+        "path": "Files/Aircraft",
+        "itemId": "e691b2ce-0831-4cf4-91af-8955fb84eabb",
+        "workspaceId": "11e3f539-ae96-4aa3-9a09-c231bc9a3c57"
+      }
+    }
+  }
+]

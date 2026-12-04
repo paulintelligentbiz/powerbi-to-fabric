@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Airline Performance-enterprise"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "017d2998-f726-b3af-4533-6e820e8a6020"
+  }
+}
