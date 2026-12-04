@@ -6,8 +6,8 @@
 
 from pyspark.sql import functions as F
 
-WS = "cc75c8bc-3119-4ae6-87c3-75ada4af22c1"
-# {lh_Bronze} / {lh_Silver} / {lh_Gold} are replaced with the lakehouse ids by Fabric/deploy_notebook.py at deploy time
+WS = "{workspace_id}"
+# {workspace_id}, {lh_Bronze} / {lh_Silver} / {lh_Gold} are replaced with the lakehouse ids by Fabric/deploy_notebook.py at deploy time
 BRONZE = f"abfss://{WS}@onelake.dfs.fabric.microsoft.com/{lh_Bronze}/Tables"
 SILVER = f"abfss://{WS}@onelake.dfs.fabric.microsoft.com/{lh_Silver}/Tables"
 

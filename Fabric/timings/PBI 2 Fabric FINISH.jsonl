@@ -1,0 +1,14 @@
+{"workspace": "PBI 2 Fabric FINISH", "step": "01", "task": "Create 3 lakehouses", "seconds": 24, "at": "2026-12-04 14:26:12"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "02", "task": "Create 4 OneLake shortcuts", "seconds": 31, "at": "2026-12-04 14:26:43"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "03", "task": "Deploy + run copy job", "seconds": 128, "at": "2026-12-04 14:28:51"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "03", "task": "Deploy aircraft dataflow", "seconds": 17, "at": "2026-12-04 14:29:09"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "03", "task": "Run aircraft dataflow", "seconds": 58, "at": "2026-12-04 14:30:07"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "04", "task": "Deploy dimensions dataflow", "seconds": 18, "at": "2026-12-04 14:30:25"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "04", "task": "Run dimensions dataflow", "seconds": 79, "at": "2026-12-04 14:31:44"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "04", "task": "Deploy Silver notebook", "seconds": 35, "at": "2026-12-04 14:32:19"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "04", "task": "Run Silver notebook", "seconds": 139, "at": "2026-12-04 14:36:45"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "05", "task": "Deploy Gold notebook", "seconds": 34, "at": "2026-12-04 14:37:24"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "05", "task": "Run Gold notebook", "seconds": 108, "at": "2026-12-04 14:39:12"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "06", "task": "Build Direct Lake TMDL", "seconds": 11, "at": "2026-12-04 14:39:29"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "06", "task": "Deploy model, sync endpoint, refresh, DAX checks", "seconds": 71, "at": "2026-12-04 14:40:40"}
+{"workspace": "PBI 2 Fabric FINISH", "step": "07", "task": "Deploy report + render all pages", "seconds": 83, "at": "2026-12-04 14:42:03"}

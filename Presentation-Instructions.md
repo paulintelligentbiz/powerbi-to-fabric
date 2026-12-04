@@ -8,7 +8,8 @@ The demo takes the local-files Power BI project in this repo (`PowerBI-Files/Pow
 
 | Item | Value |
 |---|---|
-| Target workspace | **Power BI to Fabric 01** – every object in every step is created here |
+| Presentation workspace | **PBI 2 Fabric START** – reset to step 00 before the talk; every object is created here live |
+| Reference workspace | **PBI 2 Fabric FINISH** – the completed solution (all steps run), kept as the fallback to switch to if a live step stalls |
 | Source workspace (reference only) | `11e3f539-ae96-4aa3-9a09-c231bc9a3c57` (Power BI Workshop) |
 | Source lakehouse (shortcut target) | `e691b2ce-0831-4cf4-91af-8955fb84eabb` in the source workspace |
 | Transformation reference | The Power Query logic in `PowerBI-Files/PowerBI-Project/Airline Performance-local files.SemanticModel/definition` (`expressions.tmdl` and each table's partition), which matches the Power BI Workshop solution (`Airline Performance_solution_ex07_1`) and `Solution/Documents/AirlinePerformance_dataflow.m` |
@@ -25,6 +26,16 @@ The demo takes the local-files Power BI project in this repo (`PowerBI-Files/Pow
 > Gold **table** names use underscores for spaces (`Airline_Performance`, `Flight_Date`, …) because lakehouse table names can't safely contain spaces. The semantic model maps them back to the model names in step 06. Gold **column** names keep their spaces exactly.
 
 **Every step ends with a check.** Don't start the next step until the "Done when" list passes.
+
+**Repo branches** (`paulintelligentbiz/powerbi-to-fabric`)
+
+| Branch | Contents | Use |
+|---|---|---|
+| `Start` | Only `PowerBI-Files/Airline Performance-local files.pbix` | The starting point shown to the audience: a Power BI file on local CSVs |
+| `Finish` | Everything: the local-files PBIP and PBIX, the `Fabric/` scripts, the enterprise PBIP, these instructions and the run sheet | The finished solution; run the demo from a clone of this branch |
+| `main` | Same as `Finish` | Ongoing work |
+
+[Presentation-RunSheet.xlsx](Presentation-RunSheet.xlsx) lists every step with its measured run time and a status column. Show it on the second monitor.
 
 ## Before you start: accounts and sign-in
 
@@ -59,63 +70,56 @@ fab auth status
 fab ls
 ```
 
-**Signed in correctly when:** `fab ls` lists **Power BI to Fabric 01** and the Power BI Workshop workspace. If it instead lists other clients' workspaces (e.g. ShopGoodwill, Sales BI), the CLI is still on another identity: run the logout/login again.
+**Signed in correctly when:** `fab ls` lists **PBI 2 Fabric START**, **PBI 2 Fabric FINISH** and the Power BI Workshop workspace. If it instead lists other clients' workspaces (e.g. ShopGoodwill, Sales BI), the CLI is still on another identity: run the logout/login again.
 
 Signing in replaces the CLI's previous sign-in. Sign back in to that identity afterwards if you need it for other work.
 
 ### Run book: every step from the command line
 
-Every step can be run from **Git Bash** in the repo root with the scripts in [Fabric/](Fabric/). No step needs the Fabric editor.
+Every step runs from **Git Bash** in the repo root (a clone of the `Finish` branch) with [Fabric/run_steps.py](Fabric/run_steps.py). No step needs the Fabric editor.
 
-- Workspace id `cc75c8bc-3119-4ae6-87c3-75ada4af22c1` is fixed, because 00 Restart keeps the workspace.
-- Lakehouse and SQL endpoint ids are looked up by name every time, because 00 Restart recreates them.
-- Start every Git Bash session with `export MSYS_NO_PATHCONV=1`. Without it, Git Bash rewrites `fab` paths that start with `/`. With it set, give local paths as `C:/...`.
+- `FABRIC_WORKSPACE` picks the target workspace by name; the default is **PBI 2 Fabric START**. Workspace, lakehouse and SQL endpoint ids are looked up by name every time, so the scripts work in either workspace and after 00 Restart.
+- Start every Git Bash session with `export MSYS_NO_PATHCONV=1`. Without it, Git Bash rewrites `fab` paths that start with `/`.
+- Each task's run time is appended to `Fabric/timings/<workspace>.jsonl`, the source for the run sheet.
 
 ```bash
 export MSYS_NO_PATHCONV=1
-W="Power BI to Fabric 01.Workspace"; WS=cc75c8bc-3119-4ae6-87c3-75ada4af22c1; TMP="C:/Temp/fabric-demo"; mkdir -p "$TMP"
-SRC=11e3f539-ae96-4aa3-9a09-c231bc9a3c57/e691b2ce-0831-4cf4-91af-8955fb84eabb   # source workspace / lakehouse
+export FABRIC_WORKSPACE="PBI 2 Fabric START"
 
-# 00 Restart: list first, confirm, then delete (permanent)
-fab ls "$W"
-for i in "Airline Performance Trip Planner.Report" "Airline Performance-enterprise.SemanticModel" \
-         nb_Gold_Dimensional_Model.Notebook nb_Silver_AirlinePerformance.Notebook \
-         df_Silver_Dimensions.Dataflow df_Aircraft_CSV_to_Table.Dataflow \
-         CopyJob_AirlinePerformance_CSVs_to_Lakehouse.CopyJob lh_Gold.Lakehouse lh_Silver.Lakehouse lh_Bronze.Lakehouse; do
-  fab rm -f "$W/$i"; done
-fab ls "$W"   # then remove any StagingLakehouseForDataflows_* / StagingWarehouseForDataflows_* left
-
-# 01 Create lakehouses
-for l in lh_Bronze lh_Silver lh_Gold; do fab mkdir "$W/$l.Lakehouse"; done
-
-# 02 Create shortcuts (one per source folder)
-for f in AirlinePerformance_Archive Dimensions Aircraft Birdstrike; do
-  fab ln "$W/lh_Bronze.Lakehouse/Files/$f.Shortcut" --type oneLake \
-    --target "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files/$f"; done
-fab ls "$W/lh_Bronze.Lakehouse/Files"   # 4 shortcuts
-
-# 03 Load Bronze: copy job (created, run, waited on) + aircraft dataflow
-python -I Fabric/deploy_copyjob.py "$TMP"
-python -I Fabric/deploy_dataflows.py "$TMP" aircraft     # then run df_Aircraft_CSV_to_Table (see "Run a dataflow" below)
-
-# 04 Transform Silver
-python -I Fabric/deploy_dataflows.py "$TMP" silver       # then run df_Silver_Dimensions
-python -I Fabric/deploy_notebook.py $WS C:/<repo>/Fabric/notebooks/nb_Silver_AirlinePerformance.py "$TMP"
-fab job run "$W/nb_Silver_AirlinePerformance.Notebook" --timeout 1800
-
-# 05 Transform Gold
-python -I Fabric/deploy_notebook.py $WS C:/<repo>/Fabric/notebooks/nb_Gold_Dimensional_Model.py "$TMP"
-fab job run "$W/nb_Gold_Dimensional_Model.Notebook" --timeout 1800
-fab cp "$W/lh_Gold.Lakehouse/Files/_checks/nb_Gold_Dimensional_Model.json" "$TMP/" -f; cat "$TMP/nb_Gold_Dimensional_Model.json"
-
-# 06 Create model + 07 Create report
-python -I Fabric/build_enterprise_model.py               # writes the PBIP's Direct Lake TMDL (points at the current lh_Gold)
-python -I Fabric/deploy_enterprise.py "$TMP"             # imports model, syncs SQL endpoint, refreshes, DAX checks, imports + renders report
+python -I Fabric/run_steps.py 00          # 00 Restart: lists the items it would delete, deletes nothing
+python -I Fabric/run_steps.py 00 --yes    # 00 Restart: deletes every item in the workspace (permanent)
+python -I Fabric/run_steps.py 01          # 01 Create lakehouses
+python -I Fabric/run_steps.py 02          # 02 Create shortcuts
+python -I Fabric/run_steps.py 03          # 03 Load Bronze: copy job + aircraft dataflow (deploy, run, wait)
+python -I Fabric/run_steps.py 04          # 04 Transform Silver: dimensions dataflow + Silver notebook, prints checks
+python -I Fabric/run_steps.py 05          # 05 Transform Gold: Gold notebook, prints orphan-key checks
+python -I Fabric/run_steps.py 06          # 06 Create model: build TMDL, deploy, sync endpoint, refresh, DAX checks
+python -I Fabric/run_steps.py 07          # 07 Create report: deploy bound to the model, render all pages
 ```
+
+Rebuild the FINISH workspace the same way (it starts empty, or run `00 --yes` first):
+
+```bash
+FABRIC_WORKSPACE="PBI 2 Fabric FINISH" python -I Fabric/run_steps.py all
+```
+
+What each step calls, if you want to run a piece by hand:
+
+| Step | Scripts / commands |
+|---|---|
+| 00 | `fab api -X delete workspaces/<id>/items/<id>` for every item: reports, models, notebooks, dataflows, copy jobs, then lakehouses |
+| 01 | `fab mkdir "<workspace>.Workspace/lh_Bronze.Lakehouse"` (and `lh_Silver`, `lh_Gold`) |
+| 02 | `fab ln "<workspace>.Workspace/lh_Bronze.Lakehouse/Files/<folder>.Shortcut" --type oneLake --target "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files/<folder>"` for `AirlinePerformance_Archive`, `Dimensions`, `Aircraft`, `Birdstrike` |
+| 03 | `deploy_copyjob.py <tmp>` (creates, runs, waits); `deploy_dataflows.py <tmp> aircraft`, then run the dataflow |
+| 04 | `deploy_dataflows.py <tmp> silver`, then run the dataflow; `deploy_notebook.py Fabric/notebooks/nb_Silver_AirlinePerformance.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Silver_AirlinePerformance.Notebook"` |
+| 05 | `deploy_notebook.py Fabric/notebooks/nb_Gold_Dimensional_Model.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Gold_Dimensional_Model.Notebook"` |
+| 06 | `build_enterprise_model.py` (writes the PBIP's Direct Lake TMDL for the target workspace's `lh_Gold`); `deploy_enterprise.py <tmp> model` |
+| 07 | `deploy_enterprise.py <tmp> report` |
 
 **Run a dataflow.** `fab job run` doesn't start dataflows or copy jobs, so call the jobs API and poll it:
 
 ```bash
+W="$FABRIC_WORKSPACE.Workspace"; WS=$(fab get "$W" -q id | tr -d '"')
 ID=$(fab get "$W/df_Silver_Dimensions.Dataflow" -q id | tr -d '"')
 fab api -X post "workspaces/$WS/items/$ID/jobs/instances?jobType=Refresh"
 fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgress → Completed / Failed
@@ -132,9 +136,9 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 ## 00 Restart
 
 **Command:** `00 Restart`
-**Goal:** Return the **Power BI to Fabric 01** workspace to empty so the demo can run from the top.
+**Goal:** Return the **PBI 2 Fabric START** workspace to empty so the demo can run from the top. Never run it against **PBI 2 Fabric FINISH**.
 
-1. List every item in the **Power BI to Fabric 01** workspace.
+1. List every item in the **PBI 2 Fabric START** workspace (`run_steps.py 00` without `--yes`).
 2. Show the list and confirm before deleting anything. Deletion is permanent.
 3. Delete the items in dependency order so nothing is blocked by a dependent item:
    1. Reports (including *Airline Performance Trip Planner*)
@@ -143,7 +147,7 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
    4. Lakehouses (`lh_Gold`, `lh_Silver`, `lh_Bronze`) and their SQL analytics endpoints
    5. The dataflow staging items Fabric creates automatically (`StagingLakehouseForDataflows_*`, `StagingWarehouseForDataflows_*`)
 4. Leave the workspace itself, its capacity assignment and its role assignments in place.
-5. Don't touch the source workspace or anything outside **Power BI to Fabric 01**.
+5. Don't touch the source workspace, **PBI 2 Fabric FINISH**, or anything outside **PBI 2 Fabric START**.
 
 **Done when:** the workspace lists no items.
 
@@ -188,7 +192,7 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 
 ### Copy job: `CopyJob_AirlinePerformance_CSVs_to_Lakehouse`
 
-Model it on the existing copy job in the source workspace: [CopyJob_AirlinePerformance_CSVs_to_Lakehouse](https://app.powerbi.com/groups/11e3f539-ae96-4aa3-9a09-c231bc9a3c57/copyjobs/c3660e26-a210-4904-b3ff-44c9e9cb6bf4?experience=fabric-developer&selectedPath=Files). Create a new copy job with the same name in **Power BI to Fabric 01** with these settings:
+Model it on the existing copy job in the source workspace: [CopyJob_AirlinePerformance_CSVs_to_Lakehouse](https://app.powerbi.com/groups/11e3f539-ae96-4aa3-9a09-c231bc9a3c57/copyjobs/c3660e26-a210-4904-b3ff-44c9e9cb6bf4?experience=fabric-developer&selectedPath=Files). Create a new copy job with the same name in **PBI 2 Fabric START** with these settings:
 
 | Setting | Value |
 |---|---|
@@ -209,7 +213,7 @@ Model it on the existing copy job in the source workspace: [CopyJob_AirlinePerfo
 | Destination | `lh_Bronze` → `Tables` → `aircraft` (replace, manual mapping of all 17 columns) |
 | Definition | [Fabric/dataflows/df_Aircraft_CSV_to_Table.template.pq](Fabric/dataflows/df_Aircraft_CSV_to_Table.template.pq); deploy with `python -I Fabric/deploy_dataflows.py <tmp folder> aircraft` |
 
-The copy job definition is [Fabric/copyjobs/CopyJob_AirlinePerformance_CSVs_to_Lakehouse.template.json](Fabric/copyjobs/CopyJob_AirlinePerformance_CSVs_to_Lakehouse.template.json). `python -I Fabric/deploy_copyjob.py <tmp folder>` creates or updates the copy job, runs it and waits for it to finish (measured: about 1.5 minutes for the 24 monthly files, 15.3M rows).
+The copy job definition is [Fabric/copyjobs/CopyJob_AirlinePerformance_CSVs_to_Lakehouse.template.json](Fabric/copyjobs/CopyJob_AirlinePerformance_CSVs_to_Lakehouse.template.json). `python -I Fabric/deploy_copyjob.py <tmp folder>` creates or updates the copy job, runs it and waits for it to finish (measured: about 2 minutes for the 24 monthly files, 15.3M rows).
 
 Run both, then refresh the `lh_Bronze` SQL analytics endpoint.
 
@@ -225,7 +229,7 @@ Run both, then refresh the `lh_Bronze` SQL analytics endpoint.
 **Goal:** Clean, type and conform every Bronze table into `lh_Silver`, re-implementing the local model's Power Query logic in Fabric.
 
 - **One Dataflow Gen2, `df_Silver_Dimensions`**, for all tables except Airline Performance. It has one query per Silver table (`airports`, `carriers`, `cancellation_reasons`, `aircraft`), and each query has its own `lh_Silver` destination (replace, manual column mapping). Generated by [Fabric/deploy_dataflows.py](Fabric/deploy_dataflows.py), which also writes the M to [Fabric/dataflows/df_Silver_Dimensions.pq](Fabric/dataflows/df_Silver_Dimensions.pq); deploy with `python -I Fabric/deploy_dataflows.py <tmp folder> silver`.
-- A **notebook** (`nb_Silver_AirlinePerformance`, PySpark) for Airline Performance. Source: [Fabric/notebooks/nb_Silver_AirlinePerformance.py](Fabric/notebooks/nb_Silver_AirlinePerformance.py); deploy with `python Fabric/deploy_notebook.py <workspace id> <notebook .py> <tmp folder>`.
+- A **notebook** (`nb_Silver_AirlinePerformance`, PySpark) for Airline Performance. Source: [Fabric/notebooks/nb_Silver_AirlinePerformance.py](Fabric/notebooks/nb_Silver_AirlinePerformance.py); deploy with `python -I Fabric/deploy_notebook.py <notebook .py> <tmp folder>` (target: `FABRIC_WORKSPACE`).
 - The flight date table is generated in Silver.
 - Every table: explicit data types, `snake_case` table and column names, overwrite on each run.
 

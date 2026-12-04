@@ -301,7 +301,7 @@ table 'Airline Performance'
 	/// Part of the day the flight was scheduled to depart, from Scheduled Dep Time.
 	column 'Time of Day'
 		dataType: string
-		lineageTag: bdfe38d5-cc33-47ec-b665-605ae2ffdb58
+		lineageTag: 80010c48-bf29-4481-9449-df2ab78fde96
 		summarizeBy: none
 		sourceColumn: Time of Day
 		sortByColumn: 'Time of Day Order'
@@ -310,7 +310,7 @@ table 'Airline Performance'
 	column 'Time of Day Order'
 		dataType: int64
 		isHidden
-		lineageTag: 2a732246-88f0-4562-8495-749ee22f9032
+		lineageTag: 13daeb32-2c8a-41fb-b5da-e43ce020bd80
 		summarizeBy: none
 		sourceColumn: Time of Day Order
 

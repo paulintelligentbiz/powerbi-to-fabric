@@ -13,7 +13,10 @@ import json, os, re, shutil, subprocess, uuid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "PowerBI-Files", "PowerBI-Project", "Airline Performance-local files.SemanticModel")
 DST = os.path.join(ROOT, "PowerBI-Files", "Airline Performance-enterprise", "Airline Performance-enterprise.SemanticModel")
-WS = "cc75c8bc-3119-4ae6-87c3-75ada4af22c1"   # Power BI to Fabric 01
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import fabric_ws
+WS = fabric_ws.ID   # target workspace (FABRIC_WORKSPACE)
 
 def fab_api(path):
     return json.loads(subprocess.run(["fab", "api", path], capture_output=True, text=True, encoding="utf-8").stdout)["text"]

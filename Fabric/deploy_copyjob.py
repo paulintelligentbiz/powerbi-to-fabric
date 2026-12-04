@@ -9,7 +9,10 @@ Usage: python deploy_copyjob.py <tmp dir> [--no-run]
 """
 import base64, json, os, subprocess, sys, time
 
-WS = "cc75c8bc-3119-4ae6-87c3-75ada4af22c1"
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import fabric_ws
+WS = fabric_ws.ID   # target workspace (FABRIC_WORKSPACE)
 NAME = "CopyJob_AirlinePerformance_CSVs_to_Lakehouse"
 here = os.path.dirname(os.path.abspath(__file__))
 tmp = sys.argv[1]

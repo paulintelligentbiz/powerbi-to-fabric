@@ -1,11 +1,15 @@
 """Create or update a Fabric notebook from a local .py file (one code cell) using the Fabric CLI.
 
-Usage: python deploy_notebook.py <workspace_id> <notebook .py path> <tmp dir>
+Usage: python deploy_notebook.py <notebook .py path> <tmp dir>   (target workspace: FABRIC_WORKSPACE)
 Prints the notebook item id.
 """
 import base64, json, os, subprocess, sys
 
-ws, src, tmp = sys.argv[1], sys.argv[2], sys.argv[3]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import fabric_ws
+ws = fabric_ws.ID
+src, tmp = sys.argv[1], sys.argv[2]
 name = os.path.splitext(os.path.basename(src))[0]
 code = open(src, encoding="utf-8").read()
 
@@ -13,6 +17,9 @@ def fab_api(args):
     out = subprocess.run(["fab", "api"] + args, capture_output=True, text=True, encoding="utf-8")
     return json.loads(out.stdout)
 
+# Workspace and lakehouse ids differ per workspace and change when 00 Restart recreates the lakehouses;
+# fill the {workspace_id} and {lh_*} placeholders with the current ids.
+code = code.replace("{workspace_id}", ws)
 # Lakehouse ids change when 00 Restart recreates them; fill the {lh_*} placeholders with the current ids.
 # (OneLake paths must be all-GUID or all-name; mixing the workspace id with a lakehouse name fails.)
 for lh in fab_api([f"workspaces/{ws}/items?type=Lakehouse"])["text"]["value"]:

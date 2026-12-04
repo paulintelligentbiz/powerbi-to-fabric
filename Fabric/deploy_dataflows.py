@@ -13,7 +13,10 @@ Writes the Silver dataflow's M to Fabric/dataflows/df_Silver_Dimensions.pq.
 """
 import base64, json, os, subprocess, sys, uuid
 
-WS = "cc75c8bc-3119-4ae6-87c3-75ada4af22c1"          # Power BI to Fabric 01 (kept by 00 Restart)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import fabric_ws
+WS = fabric_ws.ID                                   # target workspace (FABRIC_WORKSPACE)
 CONNECTION_ID = "89e97687-3054-4167-9274-6cb8f96c0dbe"  # shareable cloud connection, type Lakehouse
 CLUSTER_ID = "cef13e5c-5197-45fa-8434-592b6fe85f8e"
 tmp = sys.argv[1]

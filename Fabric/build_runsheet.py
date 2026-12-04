@@ -1,47 +1,62 @@
 """Build Presentation-RunSheet.xlsx: every demo step, its tasks and how long each takes to run.
 
-Meant for a second monitor during the talk. Durations are seconds (blue = input). Measured values come from the
-Fabric job history / CLI timings of the test run on 2026-12-03; estimates are marked as such.
-Usage: python build_runsheet.py
+Meant for a second monitor during the talk. Durations (seconds, blue = input) come from the timing logs that
+Fabric/run_steps.py writes (Fabric/timings/<workspace>.jsonl): for each task, the latest run in any workspace.
+Tasks that have never been timed keep the estimate below and are marked "Estimate".
+Usage: python build_runsheet.py [output .xlsx]
 """
-import os
+import glob, json, os, sys
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "Presentation-RunSheet.xlsx")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Presentation-RunSheet.xlsx")
 
 STEPS = [  # step, command, goal, done when
-    ("00", "Restart", "Empty the Power BI to Fabric 01 workspace", "Workspace lists no items"),
+    ("00", "Restart", "Empty PBI 2 Fabric START (never FINISH)", "Workspace lists no items"),
     ("01", "Create lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "3 lakehouses + SQL endpoints"),
     ("02", "Create shortcuts", "Bronze Files → workshop source lakehouse", "4 shortcuts preview files"),
     ("03", "Load Bronze", "Raw CSVs → Bronze Delta tables", "5 Bronze tables; 15,284,144 flight rows"),
-    ("04", "Transform Silver", "Clean, type, snake_case; generate flight_date", "6 Silver tables"),
-    ("05", "Transform Gold", "Star schema with model names; role-playing airports", "8 Gold tables; orphan check"),
-    ("06", "Create model", "Direct Lake 'Airline Performance-enterprise'", "8 tables, 5 rels, 37 measures; Certified"),
-    ("07", "Create report", "'Airline Performance Trip Planner' in PBIP + service", "All 12 pages render"),
+    ("04", "Transform Silver", "Clean, type, snake_case; generate flight_date", "6 Silver tables; Silver checks pass"),
+    ("05", "Transform Gold", "Star schema with model names; role-playing airports", "9 Gold tables; orphan check"),
+    ("06", "Create model", "Direct Lake 'Airline Performance-enterprise'", "10 tables, 6 rels, 48 measures; Certified"),
+    ("07", "Create report", "'Airline Performance Trip Planner' bound to the model", "All 12 pages render"),
 ]
-# step, task, item / command, how it runs, seconds, basis
+# step, task (as logged by run_steps.py), item / command, how it runs, estimate (s) if never timed
 TASKS = [
-    ("00", "Delete items (reports → models → code → lakehouses)", "fab rm -f (10 items) + staging items", "CLI", 60, "Estimate"),
-    ("01", "Create 3 lakehouses", "fab mkdir lh_*.Lakehouse", "CLI", 30, "Estimate"),
-    ("02", "Create 4 OneLake shortcuts", "fab ln --type oneLake", "CLI", 20, "Estimate"),
-    ("03", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76, "Measured"),
-    ("03", "Deploy + run aircraft dataflow", "df_Aircraft_CSV_to_Table", "deploy_dataflows.py aircraft + jobs API", 42, "Measured"),
-    ("04", "Deploy + run dimensions dataflow", "df_Silver_Dimensions (4 queries)", "deploy_dataflows.py silver + jobs API", 57, "Measured"),
-    ("04", "Deploy + run Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py + fab job run", 229, "Measured"),
-    ("05", "Deploy + run Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py + fab job run", 121, "Measured"),
-    ("05", "Read orphan-key checks", "lh_Gold Files/_checks/*.json", "fab cp", 5, "Estimate"),
-    ("06", "Build TMDL + import model", "Airline Performance-enterprise", "build_enterprise_model.py + deploy_enterprise.py", 30, "Measured"),
-    ("06", "Sync SQL endpoint + refresh (frame)", "lh_Gold SQL endpoint, model refresh", "deploy_enterprise.py", 25, "Measured"),
-    ("06", "DAX checks", "executeQueries", "deploy_enterprise.py", 5, "Measured"),
-    ("06", "Endorse Certified", "Model settings → Endorsement", "Manual (service UI)", 30, "Estimate"),
-    ("07", "Import report bound to model", "Airline Performance Trip Planner", "deploy_enterprise.py", 10, "Measured"),
-    ("07", "Render all pages (PDF export)", "ExportTo PDF", "deploy_enterprise.py", 20, "Measured"),
+    ("00", "Delete all workspace items", "Reports, model, notebooks, dataflows, copy job, lakehouses", "run_steps.py 00 --yes", 60),
+    ("01", "Create 3 lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "run_steps.py 01 (fab mkdir)", 30),
+    ("02", "Create 4 OneLake shortcuts", "AirlinePerformance_Archive, Dimensions, Aircraft, Birdstrike", "run_steps.py 02 (fab ln)", 20),
+    ("03", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76),
+    ("03", "Deploy aircraft dataflow", "df_Aircraft_CSV_to_Table", "deploy_dataflows.py aircraft", 10),
+    ("03", "Run aircraft dataflow", "df_Aircraft_CSV_to_Table", "jobs API (Refresh)", 42),
+    ("04", "Deploy dimensions dataflow", "df_Silver_Dimensions (4 queries)", "deploy_dataflows.py silver", 10),
+    ("04", "Run dimensions dataflow", "df_Silver_Dimensions", "jobs API (Refresh)", 57),
+    ("04", "Deploy Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py", 10),
+    ("04", "Run Silver notebook", "nb_Silver_AirlinePerformance", "fab job run", 229),
+    ("05", "Deploy Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py", 10),
+    ("05", "Run Gold notebook", "nb_Gold_Dimensional_Model", "fab job run", 121),
+    ("06", "Build Direct Lake TMDL", "Airline Performance-enterprise.SemanticModel", "build_enterprise_model.py", 8),
+    ("06", "Deploy model, sync endpoint, refresh, DAX checks", "Airline Performance-enterprise", "deploy_enterprise.py model", 60),
+    ("06", "Endorse Certified", "Model settings → Endorsement", "Manual (service UI)", 30),
+    ("07", "Deploy report + render all pages", "Airline Performance Trip Planner", "deploy_enterprise.py report", 40),
 ]
+
+# latest measured seconds per (step, task) from the run_steps.py logs; "06-07" (older combined runs) is ignored
+measured = {}
+for log in glob.glob(os.path.join(HERE, "timings", "*.jsonl")):
+    for line in open(log, encoding="utf-8"):
+        r = json.loads(line)
+        k = (r["step"], r["task"])
+        if k not in measured or r["at"] > measured[k]["at"]:
+            measured[k] = r
+TASKS = [(st, t, item, how, measured[(st, t)]["seconds"] if (st, t) in measured else est,
+          f"Measured {measured[(st, t)]['at'][:10]} ({measured[(st, t)]['workspace']})" if (st, t) in measured else "Estimate")
+         for st, t, item, how, est in TASKS]
 
 FONT = "Arial"
 NAVY, TEAL, LIGHT, GRID = "1F2A44", "0E7C86", "EEF3F8", "C9D3DF"
@@ -63,7 +78,7 @@ ws.sheet_view.showGridLines = False
 ws.sheet_view.zoomScale = 100
 ws["A1"] = "Power BI to Fabric – Demo Run Sheet"
 ws["A1"].font = Font(name=FONT, size=24, bold=True, color=NAVY)
-ws["A2"] = "Workspace: Power BI to Fabric 01   ·   Durations are run times from the test run (see Tasks); mm:ss"
+ws["A2"] = "Present in: PBI 2 Fabric START   ·   Fallback: PBI 2 Fabric FINISH   ·   Run times measured by run_steps.py (see Tasks); mm:ss"
 ws["A2"].font = Font(name=FONT, size=12, italic=True, color="555555")
 heads = ["Step", "Command", "What it does", "Run time", "Elapsed at end", "Done when", "Status"]
 widths = [9, 24, 52, 14, 16, 44, 16]
@@ -115,7 +130,7 @@ notes = [
     "Status: pick Not started / Running / Done / Issue; the row colours to match.",
     "Run time = sum of that step's tasks on the Tasks sheet. Edit seconds there (blue) and everything updates.",
     "Spark notebooks include ~20–40 s session start. Dataflows and the copy job include queueing.",
-    "Not included: deploy/typing time and talking time. The Bronze-to-Gold chain alone is about 9 minutes.",
+    "Not included: talking time. Steps 03–05 (Bronze to Gold) are the long-running part; talk through the design while they run.",
 ]
 for k, n in enumerate(notes):
     ws.cell(nr + k, 1, "•  " + n).font = Font(name=FONT, size=12, color="444444")
@@ -128,7 +143,7 @@ ws.sheet_properties.pageSetUpPr.fitToPage = True
 wt = wb.create_sheet("Tasks")
 wt.sheet_view.showGridLines = False
 th = ["Step", "Task", "Fabric item / command", "How it runs", "Basis", "Seconds", "Run time", "Elapsed at end"]
-tw = [8, 42, 46, 40, 13, 11, 12, 15]
+tw = [8, 42, 46, 34, 36, 11, 12, 15]
 for c, (h, w) in enumerate(zip(th, tw), 1):
     cell = wt.cell(1, c, h)
     cell.font, cell.fill, cell.alignment, cell.border = Font(name=FONT, size=12, bold=True, color="FFFFFF"), PatternFill("solid", fgColor=NAVY), center, box
@@ -148,14 +163,14 @@ for i, (step, task, item, how, secs, basis) in enumerate(TASKS):
         wt.cell(r, 5).font = Font(name=FONT, size=12, italic=True, color="9C5700")
         wt.cell(r, 6).comment = Comment("Estimate: not timed in the test run. Replace with your own timing.", "Run sheet")
     else:
-        wt.cell(r, 6).comment = Comment("Measured in the test run of 2026-12-03 (Fabric job history or CLI wall time).", "Run sheet")
+        wt.cell(r, 6).comment = Comment("Measured by Fabric/run_steps.py (wall time, including queueing and Spark start).", "Run sheet")
 end = 1 + len(TASKS)
 wt.cell(end + 1, 5, "Total").font = Font(name=FONT, size=12, bold=True)
 wt.cell(end + 1, 6, f"=SUM(F2:F{end})").font = Font(name=FONT, size=12, bold=True)
 wt.cell(end + 1, 7, f"=F{end + 1}/86400").font = Font(name=FONT, size=12, bold=True)
 wt.cell(end + 1, 7).number_format = DUR
-wt.cell(end + 3, 1, "Blue = input (seconds). Basis: Measured = Fabric job history / CLI timing from the 2026-12-03 test run; "
-                    "Estimate = not timed, replace with your own.").font = Font(name=FONT, size=10, italic=True, color="555555")
+wt.cell(end + 3, 1, "Blue = input (seconds). Basis: Measured = wall time logged by Fabric/run_steps.py (latest run); "
+                    "Estimate = not timed yet. Regenerate with python Fabric/build_runsheet.py after a rehearsal.").font = Font(name=FONT, size=10, italic=True, color="555555")
 wt.freeze_panes = "A2"
 
 wb.calculation.fullCalcOnLoad = True

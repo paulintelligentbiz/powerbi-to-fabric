@@ -1,9 +1,9 @@
 expression DatabaseQuery =
 		let
-		    database = Sql.Database("kalwvg5capkefegg5d6gkpgeza-xtehltazghtevb6doww2jlzcye.datawarehouse.fabric.microsoft.com", "842f7fe3-764a-40a0-b3a6-42cefcf0d098")
+		    database = Sql.Database("kalwvg5capkefegg5d6gkpgeza-ftlqtkn5wsluhpxmzezidr4zwi.datawarehouse.fabric.microsoft.com", "85f528f1-e0e2-4189-88ca-f6e57e9ce09d")
 		in
 		    database
-	lineageTag: 6f180a02-731a-4321-b666-501f8e49f3c5
+	lineageTag: 986c90cb-64f9-4447-b77f-103d5b52b11b
 
 	annotation PBI_IncludeFutureArtifacts = False
 
