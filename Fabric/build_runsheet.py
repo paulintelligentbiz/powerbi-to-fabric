@@ -18,34 +18,35 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Presentation-Run
 
 STEPS = [  # step, command, goal, done when
     ("00", "Restart", "Empty PBI 2 Fabric START (never FINISH) and the local PBIP folder", "Workspace lists no items; PowerBI-Project empty"),
-    ("01", "Create lakehouses", "Save the PBIX as PBIP; lh_Bronze, lh_Silver, lh_Gold", ".pbip in PowerBI-Project; 3 lakehouses + SQL endpoints"),
-    ("02", "Create shortcuts", "Bronze Files → workshop source lakehouse", "4 shortcuts preview files"),
-    ("03", "Load Bronze", "Raw CSVs → Bronze Delta tables", "5 Bronze tables; 15,284,144 flight rows"),
-    ("04", "Transform Silver", "Clean, type, snake_case; generate flight_date", "6 Silver tables; Silver checks pass"),
-    ("05", "Transform Gold", "Star schema with model names; role-playing airports", "9 Gold tables; orphan check"),
-    ("06", "Create model", "Direct Lake 'Airline Performance-enterprise'", "10 tables, 6 rels, 48 measures; Certified"),
-    ("07", "Create report", "'Airline Performance Trip Planner' bound to the model", "All 12 pages render"),
+    ("01", "Create Power BI project", "Save the PBIX as a PBIP in PowerBI-Files/PowerBI-Project", ".pbip + .Report + .SemanticModel folders"),
+    ("02", "Create lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "3 lakehouses + SQL endpoints"),
+    ("03", "Create shortcuts", "Bronze Files → workshop source lakehouse", "4 shortcuts preview files"),
+    ("04", "Load Bronze", "Raw CSVs → Bronze Delta tables", "5 Bronze tables; 15,284,144 flight rows"),
+    ("05", "Transform Silver", "Clean, type, snake_case; generate flight_date", "6 Silver tables; Silver checks pass"),
+    ("06", "Transform Gold", "Star schema with model names; role-playing airports", "9 Gold tables; orphan check"),
+    ("07", "Create model", "Direct Lake 'Airline Performance-enterprise'", "10 tables, 6 rels, 48 measures; Certified"),
+    ("08", "Create report", "'Airline Performance Trip Planner' bound to the model", "All 12 pages render"),
 ]
 # step, task (as logged by run_steps.py), item / command, how it runs, estimate (s) if never timed
 TASKS = [
     ("00", "Clear local PBIP folder", "PowerBI-Files/PowerBI-Project", "run_steps.py 00 --yes", 1),
     ("00", "Delete all workspace items", "Reports, model, notebooks, dataflows, copy job, lakehouses", "run_steps.py 00 --yes", 60),
-    ("01", "Save PBIX as PBIP", "PowerBI-Project/Airline Performance-local files.pbip", "Manual (Power BI Desktop)", 60),
-    ("01", "Create 3 lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "run_steps.py 01 (fab mkdir)", 30),
-    ("02", "Create 4 OneLake shortcuts", "AirlinePerformance_Archive, Dimensions, Aircraft, Birdstrike", "run_steps.py 02 (fab ln)", 20),
-    ("03", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76),
-    ("03", "Deploy aircraft dataflow", "df_Aircraft_CSV_to_Table", "deploy_dataflows.py aircraft", 10),
-    ("03", "Run aircraft dataflow", "df_Aircraft_CSV_to_Table", "jobs API (Refresh)", 42),
-    ("04", "Deploy dimensions dataflow", "df_Silver_Dimensions (4 queries)", "deploy_dataflows.py silver", 10),
-    ("04", "Run dimensions dataflow", "df_Silver_Dimensions", "jobs API (Refresh)", 57),
-    ("04", "Deploy Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py", 10),
-    ("04", "Run Silver notebook", "nb_Silver_AirlinePerformance", "fab job run", 229),
-    ("05", "Deploy Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py", 10),
-    ("05", "Run Gold notebook", "nb_Gold_Dimensional_Model", "fab job run", 121),
-    ("06", "Build Direct Lake TMDL", "Airline Performance-enterprise.SemanticModel", "build_enterprise_model.py", 8),
-    ("06", "Deploy model, sync endpoint, refresh, DAX checks", "Airline Performance-enterprise", "deploy_enterprise.py model", 60),
-    ("06", "Endorse Certified", "Model settings → Endorsement", "Manual (service UI)", 30),
-    ("07", "Deploy report + render all pages", "Airline Performance Trip Planner", "deploy_enterprise.py report", 40),
+    ("01", "Save PBIX as PBIP", "PowerBI-Project/Airline Performance-local files.pbip", "Manual (Power BI Desktop); run_steps.py 01 checks it", 60),
+    ("02", "Create 3 lakehouses", "lh_Bronze, lh_Silver, lh_Gold", "run_steps.py 02 (fab mkdir)", 30),
+    ("03", "Create 4 OneLake shortcuts", "AirlinePerformance_Archive, Dimensions, Aircraft, Birdstrike", "run_steps.py 03 (fab ln)", 20),
+    ("04", "Deploy + run copy job", "CopyJob_AirlinePerformance_CSVs_to_Lakehouse", "deploy_copyjob.py", 76),
+    ("04", "Deploy aircraft dataflow", "df_Aircraft_CSV_to_Table", "deploy_dataflows.py aircraft", 10),
+    ("04", "Run aircraft dataflow", "df_Aircraft_CSV_to_Table", "jobs API (Refresh)", 42),
+    ("05", "Deploy dimensions dataflow", "df_Silver_Dimensions (4 queries)", "deploy_dataflows.py silver", 10),
+    ("05", "Run dimensions dataflow", "df_Silver_Dimensions", "jobs API (Refresh)", 57),
+    ("05", "Deploy Silver notebook", "nb_Silver_AirlinePerformance", "deploy_notebook.py", 10),
+    ("05", "Run Silver notebook", "nb_Silver_AirlinePerformance", "fab job run", 229),
+    ("06", "Deploy Gold notebook", "nb_Gold_Dimensional_Model", "deploy_notebook.py", 10),
+    ("06", "Run Gold notebook", "nb_Gold_Dimensional_Model", "fab job run", 121),
+    ("07", "Build Direct Lake TMDL", "Airline Performance-enterprise.SemanticModel", "build_enterprise_model.py", 8),
+    ("07", "Deploy model, sync endpoint, refresh, DAX checks", "Airline Performance-enterprise", "deploy_enterprise.py model", 60),
+    ("07", "Endorse Certified", "Model settings → Endorsement", "Manual (service UI)", 30),
+    ("08", "Deploy report + render all pages", "Airline Performance Trip Planner", "deploy_enterprise.py report", 40),
 ]
 
 # latest measured seconds per (step, task) from the run_steps.py logs; "06-07" (older combined runs) is ignored
@@ -132,7 +133,7 @@ notes = [
     "Status: pick Not started / Running / Done / Issue; the row colours to match.",
     "Run time = sum of that step's tasks on the Tasks sheet. Edit seconds there (blue) and everything updates.",
     "Spark notebooks include ~20–40 s session start. Dataflows and the copy job include queueing.",
-    "Not included: talking time. Steps 03–05 (Bronze to Gold) are the long-running part; talk through the design while they run.",
+    "Not included: talking time. Steps 04–06 (Bronze to Gold) are the long-running part; talk through the design while they run.",
 ]
 for k, n in enumerate(notes):
     ws.cell(nr + k, 1, "•  " + n).font = Font(name=FONT, size=12, color="444444")

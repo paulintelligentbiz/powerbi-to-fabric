@@ -1,9 +1,9 @@
-"""Run demo steps 00-07 against one workspace, timing each task.
+"""Run demo steps 00-08 against one workspace, timing each task.
 
 Usage (Git Bash, repo root):
     export MSYS_NO_PATHCONV=1
     FABRIC_WORKSPACE="PBI 2 Fabric START" python -I Fabric/run_steps.py 01 02 03     # run steps in order
-    FABRIC_WORKSPACE="PBI 2 Fabric FINISH" python -I Fabric/run_steps.py all          # 01-07
+    FABRIC_WORKSPACE="PBI 2 Fabric FINISH" python -I Fabric/run_steps.py all          # 01-08
     python -I Fabric/run_steps.py 00 --yes                                           # 00 Restart (deletes items!)
 
 Timings are appended to Fabric/timings/<workspace>.jsonl (one JSON object per task) for the run sheet.
@@ -110,63 +110,68 @@ def step00():
 
 
 def step01():
+    """01 Create Power BI project: a Power BI Desktop action (File > Save as > .pbip); this only checks the result."""
     if not os.path.isfile(PBIP_FILE):
-        raise SystemExit("01: save the PBIX as a Power BI project first. Open PowerBI-Files/Airline Performance-local files.pbix "
+        raise SystemExit("01: the Power BI project isn't there yet. Open PowerBI-Files/Airline Performance-local files.pbix "
                          "in Power BI Desktop, choose File > Save as > Power BI project (.pbip), and save it as:\n"
                          f"  {PBIP_FILE}\n"
                          "Then run step 01 again.")
+    print(f"[01] Power BI project: {sorted(os.listdir(PBIP_DIR))}")
+
+
+def step02():
     def make():
         have = {i["displayName"] for i in api(f"workspaces/{WS}/items?type=Lakehouse")["text"]["value"]}
         for lh in ("lh_Bronze", "lh_Silver", "lh_Gold"):
             if lh not in have:
                 sh("fab", "mkdir", f"{W}/{lh}.Lakehouse")
         return "lh_Bronze, lh_Silver, lh_Gold"
-    timed("01", "Create 3 lakehouses", make)
+    timed("02", "Create 3 lakehouses", make)
 
 
-def step02():
+def step03():
     def link():
         for f in SHORTCUTS:
             sh("fab", "ln", f"{W}/lh_Bronze.Lakehouse/Files/{f}.Shortcut", "--type", "oneLake",
                "--target", f"{SOURCE}/{f}", "-f")
         return ", ".join(SHORTCUTS)
-    timed("02", "Create 4 OneLake shortcuts", link)
-
-
-def step03():
-    timed("03", "Deploy + run copy job", lambda: py("deploy_copyjob.py", TMP).splitlines()[-1])
-    timed("03", "Deploy aircraft dataflow", lambda: py("deploy_dataflows.py", TMP, "aircraft"))
-    timed("03", "Run aircraft dataflow", lambda: run_job("df_Aircraft_CSV_to_Table", "Dataflow", "Refresh"))
+    timed("03", "Create 4 OneLake shortcuts", link)
 
 
 def step04():
-    timed("04", "Deploy dimensions dataflow", lambda: py("deploy_dataflows.py", TMP, "silver"))
-    timed("04", "Run dimensions dataflow", lambda: run_job("df_Silver_Dimensions", "Dataflow", "Refresh"))
-    timed("04", "Deploy Silver notebook", lambda: py("deploy_notebook.py", os.path.join(HERE, "notebooks", "nb_Silver_AirlinePerformance.py"), TMP))
-    timed("04", "Run Silver notebook", lambda: run_notebook("nb_Silver_AirlinePerformance"))
-    print(checks("lh_Silver", "nb_Silver_AirlinePerformance"))
+    timed("04", "Deploy + run copy job", lambda: py("deploy_copyjob.py", TMP).splitlines()[-1])
+    timed("04", "Deploy aircraft dataflow", lambda: py("deploy_dataflows.py", TMP, "aircraft"))
+    timed("04", "Run aircraft dataflow", lambda: run_job("df_Aircraft_CSV_to_Table", "Dataflow", "Refresh"))
 
 
 def step05():
-    timed("05", "Deploy Gold notebook", lambda: py("deploy_notebook.py", os.path.join(HERE, "notebooks", "nb_Gold_Dimensional_Model.py"), TMP))
-    timed("05", "Run Gold notebook", lambda: run_notebook("nb_Gold_Dimensional_Model"))
-    print(checks("lh_Gold", "nb_Gold_Dimensional_Model"))
+    timed("05", "Deploy dimensions dataflow", lambda: py("deploy_dataflows.py", TMP, "silver"))
+    timed("05", "Run dimensions dataflow", lambda: run_job("df_Silver_Dimensions", "Dataflow", "Refresh"))
+    timed("05", "Deploy Silver notebook", lambda: py("deploy_notebook.py", os.path.join(HERE, "notebooks", "nb_Silver_AirlinePerformance.py"), TMP))
+    timed("05", "Run Silver notebook", lambda: run_notebook("nb_Silver_AirlinePerformance"))
+    print(checks("lh_Silver", "nb_Silver_AirlinePerformance"))
 
 
 def step06():
-    timed("06", "Build Direct Lake TMDL", lambda: py("build_enterprise_model.py").splitlines()[-1][:80])
-    print(timed("06", "Deploy model, sync endpoint, refresh, DAX checks", lambda: py("deploy_enterprise.py", TMP, "model")))
+    timed("06", "Deploy Gold notebook", lambda: py("deploy_notebook.py", os.path.join(HERE, "notebooks", "nb_Gold_Dimensional_Model.py"), TMP))
+    timed("06", "Run Gold notebook", lambda: run_notebook("nb_Gold_Dimensional_Model"))
+    print(checks("lh_Gold", "nb_Gold_Dimensional_Model"))
 
 
 def step07():
-    print(timed("07", "Deploy report + render all pages", lambda: py("deploy_enterprise.py", TMP, "report")))
+    timed("07", "Build Direct Lake TMDL", lambda: py("build_enterprise_model.py").splitlines()[-1][:80])
+    print(timed("07", "Deploy model, sync endpoint, refresh, DAX checks", lambda: py("deploy_enterprise.py", TMP, "model")))
 
 
-STEPS = {"00": step00, "01": step01, "02": step02, "03": step03, "04": step04, "05": step05, "06": step06, "07": step07}
+def step08():
+    print(timed("08", "Deploy report + render all pages", lambda: py("deploy_enterprise.py", TMP, "report")))
+
+
+STEPS = {"00": step00, "01": step01, "02": step02, "03": step03, "04": step04, "05": step05, "06": step06, "07": step07, "08": step08}
 if __name__ == "__main__":
     want = [a for a in sys.argv[1:] if not a.startswith("--")]
     if want == ["all"]:
-        want = ["01", "02", "03", "04", "05", "06", "07"]
+        want = ["01", "02", "03", "04", "05", "06", "07", "08"]
     print(f"Workspace: {NAME} ({WS})")
     for s in want:
         STEPS[s]()

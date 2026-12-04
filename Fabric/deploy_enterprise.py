@@ -1,4 +1,4 @@
-"""06 Create model + 07 Create report - deploy 'Airline Performance-enterprise' and 'Airline Performance Trip Planner'.
+"""07 Create model + 08 Create report - deploy 'Airline Performance-enterprise' and 'Airline Performance Trip Planner'.
 
 Run after build_enterprise_model.py. Imports the Direct Lake model from the PBIP, syncs the lh_Gold SQL endpoint,
 refreshes (frames) the model, runs DAX checks, then imports the report bound to the deployed model (the PBIP's

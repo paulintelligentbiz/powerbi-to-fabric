@@ -1,6 +1,6 @@
 # Power BI to Fabric – Presentation Instructions
 
-Step-by-step commands for the conference demo. Each step has a **step number** and a **command name**; say or run the command by that name (for example, *"run 03 Load Bronze"*).
+Step-by-step commands for the conference demo. Each step has a **step number** and a **command name**; say or run the command by that name (for example, *"run 04 Load Bronze"*).
 
 The demo takes the local-files Power BI project in this repo (`PowerBI-Files/PowerBI-Project/Airline Performance-local files.*`) and rebuilds it as an enterprise Fabric solution: medallion lakehouses, Fabric transformations, a Direct Lake semantic model and a new report.
 
@@ -12,7 +12,7 @@ The demo takes the local-files Power BI project in this repo (`PowerBI-Files/Pow
 | Reference workspace | **PBI 2 Fabric FINISH** – the completed solution (all steps run), kept as the fallback to switch to if a live step stalls |
 | Source workspace (reference only) | `11e3f539-ae96-4aa3-9a09-c231bc9a3c57` (Power BI Workshop) |
 | Source lakehouse (shortcut target) | `e691b2ce-0831-4cf4-91af-8955fb84eabb` in the source workspace |
-| Transformation reference | The Power Query logic in `PowerBI-Files/PowerBI-Project/Airline Performance-local files.SemanticModel/definition` (`expressions.tmdl` and each table's partition), which matches the Power BI Workshop solution (`Airline Performance_solution_ex07_1`) and `Solution/Documents/AirlinePerformance_dataflow.m` |
+| Transformation reference | The Power Query logic in `PowerBI-Files/PowerBI-Project/Airline Performance-local files.SemanticModel/definition` (`expressions.tmdl` and each table's partition), which matches the Power BI Workshop solution (`Airline Performance_solution_ex08_1`) and `Solution/Documents/AirlinePerformance_dataflow.m` |
 | Semantic model reference | The same local-files semantic model: table names, column names, data types, relationships, hierarchies, measures and the `Time Series` calculation group |
 
 **Naming by layer**
@@ -23,7 +23,7 @@ The demo takes the local-files Power BI project in this repo (`PowerBI-Files/Pow
 | Silver | `lh_Silver` | Lakehouse standard: `snake_case`, singular nouns, `_code` / `_name` / `_minutes` suffixes, e.g. `airline_performance.dep_delay_minutes` |
 | Gold | `lh_Gold` | Identical to the semantic model, e.g. table `Airline Performance`, column `Dep Delay` (enable Delta column mapping so names can contain spaces) |
 
-> Gold **table** names use underscores for spaces (`Airline_Performance`, `Flight_Date`, …) because lakehouse table names can't safely contain spaces. The semantic model maps them back to the model names in step 06. Gold **column** names keep their spaces exactly.
+> Gold **table** names use underscores for spaces (`Airline_Performance`, `Flight_Date`, …) because lakehouse table names can't safely contain spaces. The semantic model maps them back to the model names in step 07. Gold **column** names keep their spaces exactly.
 
 **Every step ends with a check.** Don't start the next step until the "Done when" list passes.
 
@@ -95,13 +95,14 @@ export FABRIC_WORKSPACE="PBI 2 Fabric START"
 
 python -I Fabric/run_steps.py 00          # 00 Restart: lists the items and local PBIP files it would delete, deletes nothing
 python -I Fabric/run_steps.py 00 --yes    # 00 Restart: empties PowerBI-Files/PowerBI-Project, deletes every workspace item (permanent)
-python -I Fabric/run_steps.py 01          # 01 Create lakehouses (first save the PBIX as the PBIP in Power BI Desktop; see 01)
-python -I Fabric/run_steps.py 02          # 02 Create shortcuts
-python -I Fabric/run_steps.py 03          # 03 Load Bronze: copy job + aircraft dataflow (deploy, run, wait)
-python -I Fabric/run_steps.py 04          # 04 Transform Silver: dimensions dataflow + Silver notebook, prints checks
-python -I Fabric/run_steps.py 05          # 05 Transform Gold: Gold notebook, prints orphan-key checks
-python -I Fabric/run_steps.py 06          # 06 Create model: build TMDL, deploy, sync endpoint, refresh, DAX checks
-python -I Fabric/run_steps.py 07          # 07 Create report: deploy bound to the model, render all pages
+python -I Fabric/run_steps.py 01          # 01 Create Power BI project: checks the .pbip you saved from Power BI Desktop
+python -I Fabric/run_steps.py 02          # 02 Create lakehouses
+python -I Fabric/run_steps.py 03          # 03 Create shortcuts
+python -I Fabric/run_steps.py 04          # 04 Load Bronze: copy job + aircraft dataflow (deploy, run, wait)
+python -I Fabric/run_steps.py 05          # 05 Transform Silver: dimensions dataflow + Silver notebook, prints checks
+python -I Fabric/run_steps.py 06          # 06 Transform Gold: Gold notebook, prints orphan-key checks
+python -I Fabric/run_steps.py 07          # 07 Create model: build TMDL, deploy, sync endpoint, refresh, DAX checks
+python -I Fabric/run_steps.py 08          # 08 Create report: deploy bound to the model, render all pages
 ```
 
 Rebuild the FINISH workspace the same way (it starts empty, or run `00 --yes` first):
@@ -115,13 +116,14 @@ What each step calls, if you want to run a piece by hand:
 | Step | Scripts / commands |
 |---|---|
 | 00 | Deletes the content of `PowerBI-Files/PowerBI-Project`; `fab api -X delete workspaces/<id>/items/<id>` for every item: reports, models, notebooks, dataflows, copy jobs, then lakehouses |
-| 01 | Power BI Desktop: save the PBIX as `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip` (the script stops if it's missing); `fab mkdir "<workspace>.Workspace/lh_Bronze.Lakehouse"` (and `lh_Silver`, `lh_Gold`) |
-| 02 | `fab ln "<workspace>.Workspace/lh_Bronze.Lakehouse/Files/<folder>.Shortcut" --type oneLake --target "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files/<folder>"` for `AirlinePerformance_Archive`, `Dimensions`, `Aircraft`, `Birdstrike` |
-| 03 | `deploy_copyjob.py <tmp>` (creates, runs, waits); `deploy_dataflows.py <tmp> aircraft`, then run the dataflow |
-| 04 | `deploy_dataflows.py <tmp> silver`, then run the dataflow; `deploy_notebook.py Fabric/notebooks/nb_Silver_AirlinePerformance.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Silver_AirlinePerformance.Notebook"` |
-| 05 | `deploy_notebook.py Fabric/notebooks/nb_Gold_Dimensional_Model.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Gold_Dimensional_Model.Notebook"` |
-| 06 | `build_enterprise_model.py` (writes the PBIP's Direct Lake TMDL for the target workspace's `lh_Gold`); `deploy_enterprise.py <tmp> model` |
-| 07 | `deploy_enterprise.py <tmp> report` |
+| 01 | Power BI Desktop: **File → Save as** the PBIX to `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip`; `run_steps.py 01` checks the files are there |
+| 02 | `fab mkdir "<workspace>.Workspace/lh_Bronze.Lakehouse"` (and `lh_Silver`, `lh_Gold`) |
+| 03 | `fab ln "<workspace>.Workspace/lh_Bronze.Lakehouse/Files/<folder>.Shortcut" --type oneLake --target "/Power BI Workshop.Workspace/lh_AirlinePerformance.Lakehouse/Files/<folder>"` for `AirlinePerformance_Archive`, `Dimensions`, `Aircraft`, `Birdstrike` |
+| 04 | `deploy_copyjob.py <tmp>` (creates, runs, waits); `deploy_dataflows.py <tmp> aircraft`, then run the dataflow |
+| 05 | `deploy_dataflows.py <tmp> silver`, then run the dataflow; `deploy_notebook.py Fabric/notebooks/nb_Silver_AirlinePerformance.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Silver_AirlinePerformance.Notebook"` |
+| 06 | `deploy_notebook.py Fabric/notebooks/nb_Gold_Dimensional_Model.py <tmp>`; `fab job run "<workspace>.Workspace/nb_Gold_Dimensional_Model.Notebook"` |
+| 07 | `build_enterprise_model.py` (writes the PBIP's Direct Lake TMDL for the target workspace's `lh_Gold`); `deploy_enterprise.py <tmp> model` |
+| 08 | `deploy_enterprise.py <tmp> report` |
 
 **Run a dataflow.** `fab job run` doesn't start dataflows or copy jobs, so call the jobs API and poll it:
 
@@ -161,14 +163,23 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 
 ---
 
-## 01 Create lakehouses
+## 01 Create Power BI project
 
-**Command:** `01 Create lakehouses`
-**Goal:** Save the local-files report as a Power BI project, then create the three medallion lakehouses.
+**Command:** `01 Create Power BI project`
+**Goal:** Save the local-files report as a Power BI project (PBIP), the source for the Fabric model and report.
 
 1. Open `PowerBI-Files/Airline Performance-local files.pbix` in Power BI Desktop.
-2. Choose **File → Save as**, set **Save as type** to **Power BI project files (\*.pbip)**, and save it as `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip`. Desktop writes the `.pbip` with the `Airline Performance-local files.Report` and `.SemanticModel` folders next to it. Step 06 builds the Direct Lake model from this TMDL, and step 07 builds the report from this report definition.
-3. Run `run_steps.py 01` to create the lakehouses. It stops with instructions if the `.pbip` isn't there yet.
+2. Choose **File → Save as**, set **Save as type** to **Power BI project files (*.pbip)**, and save it as `PowerBI-Files/PowerBI-Project/Airline Performance-local files.pbip`. Desktop writes the `.pbip` with the `Airline Performance-local files.Report` and `.SemanticModel` folders next to it. Step 07 builds the Direct Lake model from this TMDL, and step 08 builds the report from this report definition.
+3. Run `run_steps.py 01`. It lists the project files, or stops with these instructions if the `.pbip` isn't there.
+
+**Done when:** `PowerBI-Files/PowerBI-Project` holds the `.pbip` and its `.Report` and `.SemanticModel` folders.
+
+---
+
+## 02 Create lakehouses
+
+**Command:** `02 Create lakehouses`
+**Goal:** Create the three medallion lakehouses.
 
 | Lakehouse | Purpose |
 |---|---|
@@ -176,13 +187,13 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 | `lh_Silver` | Cleaned, typed, conformed tables with standard lakehouse names |
 | `lh_Gold` | Dimensional (star) schema with semantic-model names, read by Direct Lake |
 
-**Done when:** `PowerBI-Files/PowerBI-Project` holds the `.pbip` and its `.Report` and `.SemanticModel` folders, and all three lakehouses and their SQL analytics endpoints exist in the workspace.
+**Done when:** all three lakehouses and their SQL analytics endpoints exist in the workspace.
 
 ---
 
-## 02 Create shortcuts
+## 03 Create shortcuts
 
-**Command:** `02 Create shortcuts`
+**Command:** `03 Create shortcuts`
 **Goal:** Point `lh_Bronze/Files` at the workshop source data without copying it.
 
 1. Open the source lakehouse: <https://app.powerbi.com/groups/11e3f539-ae96-4aa3-9a09-c231bc9a3c57/lakehouses/e691b2ce-0831-4cf4-91af-8955fb84eabb>
@@ -197,9 +208,9 @@ fab api "workspaces/$WS/items/$ID/jobs/instances"     # value[0].status: InProgr
 
 ---
 
-## 03 Load Bronze
+## 04 Load Bronze
 
-**Command:** `03 Load Bronze`
+**Command:** `04 Load Bronze`
 **Goal:** Land the shortcut files as raw Delta tables in `lh_Bronze/Tables`.
 
 ### Copy job: `CopyJob_AirlinePerformance_CSVs_to_Lakehouse`
@@ -208,7 +219,7 @@ Model it on the existing copy job in the source workspace: [CopyJob_AirlinePerfo
 
 | Setting | Value |
 |---|---|
-| Source | `lh_Bronze` → `Files` (the shortcut folders from step 02) |
+| Source | `lh_Bronze` → `Files` (the shortcut folders from step 03) |
 | Files | The flight CSVs in `AirlinePerformance_Archive`, plus `Airports.csv`, `Carriers.csv` and `CancellationCodes.csv` |
 | Format | Delimited text, comma, header row, UTF-8 |
 | Destination | `lh_Bronze` → `Tables` |
@@ -235,9 +246,9 @@ Run both, then refresh the `lh_Bronze` SQL analytics endpoint.
 
 ---
 
-## 04 Transform Silver
+## 05 Transform Silver
 
-**Command:** `04 Transform Silver`
+**Command:** `05 Transform Silver`
 **Goal:** Clean, type and conform every Bronze table into `lh_Silver`, re-implementing the local model's Power Query logic in Fabric.
 
 - **One Dataflow Gen2, `df_Silver_Dimensions`**, for all tables except Airline Performance. It has one query per Silver table (`airports`, `carriers`, `cancellation_reasons`, `aircraft`), and each query has its own `lh_Silver` destination (replace, manual column mapping). Generated by [Fabric/deploy_dataflows.py](Fabric/deploy_dataflows.py), which also writes the M to [Fabric/dataflows/df_Silver_Dimensions.pq](Fabric/dataflows/df_Silver_Dimensions.pq); deploy with `python -I Fabric/deploy_dataflows.py <tmp folder> silver`.
@@ -264,7 +275,7 @@ Reference: the `Airports` query in `expressions.tmdl`.
 | Hub Size | `hub_size` | string |
 | Metro Area | `metro_area` | string |
 
-One table only. The Origin and Destination roles are created in Gold (step 05), not here.
+One table only. The Origin and Destination roles are created in Gold (step 06), not here.
 
 ### `carriers` (query in `df_Silver_Dimensions`)
 
@@ -381,9 +392,9 @@ Reference: the `Flight Date` partition, plus the `Month short` DAX column (mater
 
 ---
 
-## 05 Transform Gold
+## 06 Transform Gold
 
-**Command:** `05 Transform Gold`
+**Command:** `06 Transform Gold`
 **Goal:** Build the dimensional (star) schema in `lh_Gold` with **exactly** the semantic model's table and column names.
 
 Use notebooks (PySpark), one per Gold table (`nb_Gold_<table>`) or one orchestrating notebook. Each Gold table is a one-for-one projection of a Silver table, renamed to model names. Enable Delta column mapping (`delta.columnMapping.mode = name`) so column names can contain spaces.
@@ -422,9 +433,9 @@ In both tables the remaining columns become `City`, `State`, `Latitude`, `Longit
 
 ---
 
-## 06 Create model
+## 07 Create model
 
-**Command:** `06 Create model`
+**Command:** `07 Create model`
 **Goal:** A Direct Lake semantic model on `lh_Gold` with the same features as the local-files model in this repo.
 
 **Name:** `Airline Performance-enterprise`
@@ -437,7 +448,7 @@ Start from the local model's TMDL (`PowerBI-Files/PowerBI-Project/Airline Perfor
 | Table partitions | Import, Power Query (M) | Direct Lake entity partitions on the `lh_Gold` tables |
 | Parameters and helper queries (`DataFilePath`, `StartDate`, `EndDate`, `Sample file`, `Transform file`, `Airports`, …) | Present | Removed (not used by Direct Lake) |
 | `Time of Day`, `Time of Day Order`, `Month short` | DAX calculated columns | Physical Gold columns; keep the sort-by settings |
-| `Flight Date Time` | Column | Removed (see step 04) |
+| `Flight Date Time` | Column | Removed (see step 05) |
 | `Delay Cause` | Calculated table (`DATATABLE`) | Direct Lake entity on Gold `Delay_Cause` |
 
 The model's features match the local-files model exactly, and both match the model behind the original *Airline Performance_solution_ex08_5_Dream_Report* (Power BI Workshop workspace), except that model's system-managed automatic aggregation table.
@@ -465,9 +476,9 @@ Then:
 
 ---
 
-## 07 Create report
+## 08 Create report
 
-**Command:** `07 Create report`
+**Command:** `08 Create report`
 **Goal:** Add the enterprise solution to this repo as a Power BI project: the model definition plus a new report.
 
 Create this folder structure in the repo:
@@ -476,11 +487,11 @@ Create this folder structure in the repo:
 PowerBI-Files/
   Airline Performance-enterprise/
     Airline Performance-enterprise.pbip
-    Airline Performance-enterprise.SemanticModel/      ← TMDL definition of the step 06 model
+    Airline Performance-enterprise.SemanticModel/      ← TMDL definition of the step 07 model
     Airline Performance Trip Planner.Report/           ← the new report
 ```
 
-1. **Semantic model definition:** the TMDL written by `build_enterprise_model.py` in step 06 (the same definition that was deployed), in `Airline Performance-enterprise.SemanticModel`. Set its `.platform` `displayName` to `Airline Performance-enterprise`.
+1. **Semantic model definition:** the TMDL written by `build_enterprise_model.py` in step 07 (the same definition that was deployed), in `Airline Performance-enterprise.SemanticModel`. Set its `.platform` `displayName` to `Airline Performance-enterprise`.
 2. **Report:** `Airline Performance Trip Planner.Report`
    - `.platform` `displayName`: `Airline Performance Trip Planner`
    - `definition.pbir` references the model by path: `../Airline Performance-enterprise.SemanticModel`

@@ -1,4 +1,4 @@
-"""06 Create model - build the Direct Lake TMDL for 'Airline Performance-enterprise' from the local-files model.
+"""07 Create model - build the Direct Lake TMDL for 'Airline Performance-enterprise' from the local-files model.
 
 Copies PowerBI-Files/PowerBI-Project/Airline Performance-local files.SemanticModel to
 PowerBI-Files/Airline Performance-enterprise/Airline Performance-enterprise.SemanticModel and changes only what

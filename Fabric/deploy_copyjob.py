@@ -1,8 +1,8 @@
-"""03 Load Bronze - create or update CopyJob_AirlinePerformance_CSVs_to_Lakehouse, then run it and wait.
+"""04 Load Bronze - create or update CopyJob_AirlinePerformance_CSVs_to_Lakehouse, then run it and wait.
 
 The definition is Fabric/copyjobs/CopyJob_AirlinePerformance_CSVs_to_Lakehouse.template.json; {WS} and {BRONZE} are
 filled in at deploy time (lh_Bronze is looked up by name, because 00 Restart recreates it).
-Reads lh_Bronze/Files (the step 02 shortcuts) and overwrites lh_Bronze tables airline_performance, airports,
+Reads lh_Bronze/Files (the step 03 shortcuts) and overwrites lh_Bronze tables airline_performance, airports,
 carriers and cancellation_codes.
 
 Usage: python deploy_copyjob.py <tmp dir> [--no-run]

@@ -1,5 +1,5 @@
 # Fabric notebook: nb_Silver_AirlinePerformance
-# 04 Transform Silver - lh_Bronze.airline_performance -> lh_Silver.airline_performance, and generate lh_Silver.flight_date.
+# 05 Transform Silver - lh_Bronze.airline_performance -> lh_Silver.airline_performance, and generate lh_Silver.flight_date.
 # Reproduces the Power Query logic of the local-files model ('Airline Performance' partition, 'Flight Date' partition,
 # and the DAX calculated columns Time of Day / Time of Day Order / Month short, materialized because Direct Lake
 # cannot use calculated columns).

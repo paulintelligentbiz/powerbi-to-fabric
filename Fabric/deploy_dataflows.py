@@ -1,6 +1,6 @@
 """Create or update both Dataflow Gen2 items with the Fabric CLI:
-  * df_Aircraft_CSV_to_Table (03 Load Bronze) - from Fabric/dataflows/df_Aircraft_CSV_to_Table.template.pq
-  * df_Silver_Dimensions (04 Transform Silver) - one query per dimension table; each reads lh_Bronze, applies the
+  * df_Aircraft_CSV_to_Table (04 Load Bronze) - from Fabric/dataflows/df_Aircraft_CSV_to_Table.template.pq
+  * df_Silver_Dimensions (05 Transform Silver) - one query per dimension table; each reads lh_Bronze, applies the
     local model's Power Query typing/renaming with snake_case names, and replaces the matching lh_Silver table.
     (Airline Performance is done by nb_Silver_AirlinePerformance.)
 

@@ -1,5 +1,5 @@
 # Fabric notebook: nb_Gold_Dimensional_Model
-# 05 Transform Gold - lh_Silver -> lh_Gold star schema, one Gold table per model table, with the semantic model's
+# 06 Transform Gold - lh_Silver -> lh_Gold star schema, one Gold table per model table, with the semantic model's
 # column names. Table names use underscores for spaces (the Direct Lake model maps them back to the model names).
 # Airports is a role-playing dimension: Origin_Airport and Destination_Airport.
 

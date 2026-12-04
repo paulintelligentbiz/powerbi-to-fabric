@@ -20,7 +20,7 @@ This repository holds the slides, demos, and sample assets for the session. It c
 | `PowerBI-Files/Airline Performance-local files.pbix` and `PowerBI-Files/PowerBI-Project/` | The local-files Power BI file and its project (PBIP) |
 | `PowerBI-Files/Airline Performance-enterprise/` | The Fabric version: Direct Lake model *Airline Performance-enterprise* and report *Airline Performance Trip Planner* |
 | `Fabric/` | Scripts that build the Fabric solution step by step: lakehouses, shortcuts, copy job, dataflows, notebooks, model and report |
-| `Presentation-Instructions.md` | The demo steps (00 Restart – 07 Create report) and the command-line run book |
+| `Presentation-Instructions.md` | The demo steps (00 Restart – 08 Create report) and the command-line run book |
 | `Presentation-RunSheet.xlsx` | Each step with its measured run time, for a second monitor during the talk |
 
 Fabric workspaces: **PBI 2 Fabric START** (where the demo runs live) and **PBI 2 Fabric FINISH** (the completed solution).
