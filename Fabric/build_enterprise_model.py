@@ -104,4 +104,22 @@ RDST = os.path.join(os.path.dirname(DST), "Airline Performance Trip Planner.Repo
 for sub in ("definition", "StaticResources"):
     shutil.rmtree(os.path.join(RDST, sub), ignore_errors=True)
     shutil.copytree(os.path.join(RSRC, sub), os.path.join(RDST, sub))
+
+# First build (folder not there yet): write the report's .platform and definition.pbir and the project's .pbip
+def wr_json(p, obj):
+    if not os.path.exists(p):
+        wr(p, json.dumps(obj, indent=2) + "\n")
+wr_json(os.path.join(RDST, ".platform"), {
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+    "metadata": {"type": "Report", "displayName": "Airline Performance Trip Planner"},
+    "config": {"version": "2.0", "logicalId": str(uuid.uuid4())}})
+wr_json(os.path.join(RDST, "definition.pbir"), {
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+    "version": "4.0",
+    "datasetReference": {"byPath": {"path": "../Airline Performance-enterprise.SemanticModel"}}})
+wr_json(os.path.join(os.path.dirname(DST), "Airline Performance-enterprise.pbip"), {
+    "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
+    "version": "1.0",
+    "artifacts": [{"report": {"path": "Airline Performance Trip Planner.Report"}}],
+    "settings": {"enableAutoRecovery": True}})
 print("built", DST, "and", RDST)
